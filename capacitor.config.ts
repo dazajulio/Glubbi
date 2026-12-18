@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     // Para desarrollo local puedes apuntar a localhost
     // url: 'http://10.0.2.2:3000', // (10.0.2.2 es el localhost del emulador de Android)
     // Para producción, apuntaremos directamente a la URL de Vercel
-    url: 'https://glubbi.app/glubbi',
+    url: 'https://www.glubbi.app/glubbi',
     cleartext: true
   }
 };
