@@ -63,6 +63,7 @@ export async function POST(request: Request) {
       manualPayment,
       paymentReference,
       couponId,
+      billingCycle,
       referral_source,
       team_code,
       plan_type,
@@ -70,6 +71,9 @@ export async function POST(request: Request) {
       cgm_member_code,
     } = body;
 
+    const isAnnual = billingCycle === 'annual';
+    const basePlanPrice = isAnnual ? 190.00 : 19.00;
+    const renewalDays = isAnnual ? 365 : 30;
     const isCgm = Boolean(is_cgm_member || plan_type === 'cgm');
     const cleanCgmCode = (cgm_member_code || '').trim().toUpperCase();
 
@@ -209,7 +213,7 @@ export async function POST(request: Request) {
       is_active: true,
       subscription_type: isCgm ? 'camara_gastronomica' : 'pago_movil',
       subscription_status: 'active',
-      subscription_renews_at: isCgm ? null : new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+      subscription_renews_at: isCgm ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
       is_cgm_member: isCgm,
       cgm_member_code: isCgm ? cleanCgmCode : null,
       glubbi_type: glubbi_type || 'Restaurantes',
@@ -232,7 +236,7 @@ export async function POST(request: Request) {
       is_active: true,
       subscription_type: isCgm ? 'camara_gastronomica' : 'pago_movil',
       subscription_status: 'active',
-      subscription_renews_at: isCgm ? null : new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString(),
+      subscription_renews_at: isCgm ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
       is_cgm_member: isCgm,
       cgm_member_code: isCgm ? cleanCgmCode : null,
       payment_methods: (manualPayment || isCgm) && paymentReference ? [{
@@ -329,7 +333,7 @@ export async function POST(request: Request) {
       try {
         const { data: couponData } = await supabaseAdmin.from('coupons').select('id, discount_percentage, current_uses, max_uses').eq('id', couponId).single() as any;
         if (couponData && (!couponData.max_uses || couponData.current_uses < couponData.max_uses)) {
-          const discountApplied = 58 * (couponData.discount_percentage / 100);
+          const discountApplied = Number((basePlanPrice * (couponData.discount_percentage / 100)).toFixed(2));
           await supabaseAdmin.from('coupon_redemptions').insert({
             coupon_id: couponId,
             restaurant_id: newRestaurantId,
@@ -373,7 +377,7 @@ export async function POST(request: Request) {
         contact_name: contactName,
         email,
         payment_method: isCgm ? 'CONVENIO CGM' : (manualPayment ? 'PAGO MOVIL' : 'LEMON'),
-        amount: isCgm ? 0.00 : 19.00,
+        amount: isCgm ? 0.00 : basePlanPrice,
         referral_source: isCgm ? 'Cámara Gastronómica de Mérida' : (referral_source || 'Desconocido'),
         status: 'completed'
       } as any);
@@ -502,13 +506,13 @@ export async function POST(request: Request) {
           html: `
             <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
               <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
-              <p>Bienvenido al ecosistema Glubbi. Tu restaurante <strong>${restaurantName}</strong> ha sido registrado exitosamente en nuestra plataforma con <strong>60 días de acceso activo 100% bonificado (2 meses)</strong>.</p>
+              <p>Bienvenido al ecosistema Glubbi. Tu restaurante <strong>${restaurantName}</strong> ha sido registrado exitosamente en nuestra plataforma.</p>
               <p>Puedes acceder a tu panel administrativo oficial de forma segura desde el siguiente botón:</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>
               <p style="font-size: 13px; color: #666; background-color: #fff3e0; padding: 10px; border-left: 3px solid #FF6B00;">
-                <strong>Promoción de Bienvenida:</strong> Cuentas con 60 días continuos de acceso total antes de tu próxima fecha de facturación.
+                <strong>Plan Pro Único (${isAnnual ? 'Anual - $190/año' : 'Mensual - $19/mes'}):</strong> Tu suscripción está activa. Nuestro equipo validará el reporte de pago en breve.
               </p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
               <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; font-size: 13px; color: #555;">

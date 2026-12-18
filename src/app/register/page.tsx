@@ -66,9 +66,8 @@ export default function RegisterPage() {
   const [checkoutUrl, setCheckoutUrl] = useState('');
   const [bcvRate, setBcvRate] = useState<number>(0);
 
-  // Plan Type & CGM State
-  const [planType, setPlanType] = useState<'standard' | 'cgm'>('standard');
-  const [cgmMemberCode, setCgmMemberCode] = useState<string>('');
+  // Plan & Billing Cycle State
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
 
   // Referral Source & Team Code State
   const [referralSource, setReferralSource] = useState<string>('Google');
@@ -101,31 +100,11 @@ export default function RegisterPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<{ id: string; discount_percentage: number; code: string } | null>(null);
   const [couponError, setCouponError] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
-  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
-  // Auto-apply welcome coupon INICIOGLUBBI on mount
-  React.useEffect(() => {
-    async function autoApplyWelcomeCoupon() {
-      try {
-        const supabase = createClient();
-        const { data } = await supabase
-          .from('coupons')
-          .select('*')
-          .eq('code', 'INICIOGLUBBI')
-          .eq('is_active', true)
-          .maybeSingle();
-
-        if (data) {
-          setCouponCode('INICIOGLUBBI');
-          setAppliedCoupon(data);
-          setShowWelcomeModal(true);
-        }
-      } catch (e) {
-        console.error('Error auto loading welcome coupon:', e);
-      }
-    }
-    autoApplyWelcomeCoupon();
-  }, []);
+  const baseUsdPrice = billingCycle === 'annual' ? 190 : 19;
+  const finalUsdPrice = appliedCoupon
+    ? Number((baseUsdPrice * (1 - appliedCoupon.discount_percentage / 100)).toFixed(2))
+    : baseUsdPrice;
 
   const handleApplyCoupon = async () => {
     setCouponError('');
@@ -160,7 +139,10 @@ export default function RegisterPage() {
     setStep('redirecting');
 
     try {
-      const paymentReference = `Cupón Bienvenida 100% OFF (${appliedCoupon?.code || 'INICIOGLUBBI'})`;
+      const isCgmCoupon = appliedCoupon?.code === 'MERIDAGASTRONOMICA';
+      const paymentReference = isCgmCoupon
+        ? `Convenio Cámara Gastronómica de Mérida (Cupón: ${appliedCoupon?.code})`
+        : `Cupón 100% OFF (${appliedCoupon?.code || ''})`;
       const response = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -169,52 +151,18 @@ export default function RegisterPage() {
           manualPayment: true, 
           paymentReference, 
           couponId: appliedCoupon?.id,
-          referral_source: referralSource,
-          team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
-          plan_type: 'standard',
-          is_cgm_member: false
+          billingCycle,
+          referral_source: isCgmCoupon ? 'Cámara Gastronómica de Mérida' : referralSource,
+          team_code: !isCgmCoupon && referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
+          plan_type: isCgmCoupon ? 'cgm' : 'standard',
+          is_cgm_member: isCgmCoupon,
+          cgm_member_code: isCgmCoupon ? 'MERIDAGASTRONOMICA' : ''
         }),
       });
 
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.success) {
         throw new Error(result?.error || 'Error en el servidor al registrar restaurante. Intenta de nuevo.');
-      }
-
-      setRegisteredSlug(result.slug);
-      setStep('success');
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error inesperado.');
-      setStep('payment_selection');
-      setIsLoading(false);
-    }
-  };
-
-  const handleSelectCgmRegistration = async () => {
-    setIsLoading(true);
-    setErrorMsg('');
-    setStep('redirecting');
-
-    try {
-      const paymentReference = `Convenio Cámara Gastronómica de Mérida (Código: ${cgmMemberCode.trim().toUpperCase()})`;
-      const response = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          ...formData, 
-          manualPayment: true, 
-          paymentReference, 
-          plan_type: 'cgm',
-          is_cgm_member: true,
-          cgm_member_code: cgmMemberCode.trim().toUpperCase(),
-          referral_source: 'Cámara Gastronómica de Mérida',
-          team_code: ''
-        }),
-      });
-
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.success) {
-        throw new Error(result?.error || 'Error en el servidor al afiliar por convenio CGM. Intenta de nuevo.');
       }
 
       setRegisteredSlug(result.slug);
@@ -254,12 +202,7 @@ export default function RegisterPage() {
       return;
     }
 
-    if (planType === 'cgm' && !cgmMemberCode.trim()) {
-      setErrorMsg('Por favor ingresa tu código de afiliado a la Cámara Gastronómica de Mérida.');
-      return;
-    }
-
-    if (planType === 'standard' && referralSource === 'Miembro del equipo Glubbi' && !teamMemberCode.trim()) {
+    if (referralSource === 'Miembro del equipo Glubbi' && !teamMemberCode.trim()) {
       setErrorMsg('Por favor ingresa el código del miembro o agente del equipo Glubbi.');
       return;
     }
@@ -286,6 +229,7 @@ export default function RegisterPage() {
           ...formData, 
           manualPayment: false, 
           couponId: appliedCoupon?.id,
+          billingCycle,
           referral_source: referralSource,
           team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
           plan_type: 'standard',
@@ -345,6 +289,7 @@ export default function RegisterPage() {
           manualPayment: true, 
           paymentReference, 
           couponId: appliedCoupon?.id,
+          billingCycle,
           referral_source: referralSource,
           team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
           plan_type: 'standard',
@@ -427,88 +372,39 @@ export default function RegisterPage() {
             {/* LEFT COLUMN: Registration Form */}
             <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-3xl flex flex-col justify-start gap-y-6 shadow-xl shadow-slate-200/40 relative overflow-hidden">
               
-              {/* Modalidad de Afiliación Selector */}
+              {/* Modalidad de Afiliación - Plan Pro Único */}
               <div className="bg-slate-50/80 border border-slate-200/90 p-4.5 rounded-2xl space-y-3 shadow-sm select-none">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Modalidad de Afiliación *
+                    <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Modalidad de Afiliación
                   </label>
-                  <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-                    planType === 'cgm' 
-                      ? 'bg-amber-500/10 text-amber-700 border-amber-500/20' 
-                      : 'bg-emerald-500/10 text-emerald-700 border-emerald-500/20'
-                  }`}>
-                    {planType === 'cgm' ? '🏛️ Convenio Cámara' : '🎁 Plan Estándar'}
+                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-orange-500/10 text-orange-700 border-orange-500/20">
+                    Plan Profesional
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {/* Option 1: Standard */}
-                  <button
-                    type="button"
-                    onClick={() => setPlanType('standard')}
-                    className={`p-3.5 rounded-xl text-left border transition-all flex items-start gap-3 ${
-                      planType === 'standard'
-                        ? 'bg-white border-orange-500 ring-2 ring-orange-500/20 shadow-md'
-                        : 'bg-white/60 border-slate-200 hover:border-orange-200 hover:bg-white'
-                    }`}
-                  >
-                    <span className="text-2xl shrink-0 mt-0.5">🎁</span>
+                <div className="p-4 rounded-xl text-left border bg-white border-orange-500 ring-2 ring-orange-500/20 shadow-md flex items-center justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl shrink-0 mt-0.5">🚀</span>
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-900">Plan Estándar</span>
-                        <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.2 rounded">60 Días Gratis</span>
+                        <span className="text-sm font-black text-slate-900">Plan Pro Único</span>
+                        <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Contrato</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 leading-tight">2 meses sin costo ($0.00 hoy), luego $19/mes.</p>
+                      <p className="text-[11px] text-slate-500 leading-tight">
+                        Todo el poder operativo de Glubbi en un solo plan ilimitado.
+                      </p>
                     </div>
-                  </button>
-
-                  {/* Option 2: Cámara Gastronómica */}
-                  <button
-                    type="button"
-                    onClick={() => setPlanType('cgm')}
-                    className={`p-3.5 rounded-xl text-left border transition-all flex items-start gap-3 ${
-                      planType === 'cgm'
-                        ? 'bg-amber-500/10 border-amber-500 ring-2 ring-amber-500/20 shadow-md'
-                        : 'bg-white/60 border-slate-200 hover:border-amber-300 hover:bg-white'
-                    }`}
-                  >
-                    <span className="text-2xl shrink-0 mt-0.5">🏛️</span>
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-slate-900">Cámara Gastronómica</span>
-                        <span className="text-[9px] font-black uppercase bg-amber-500/20 text-amber-800 px-1.5 py-0.2 rounded">Convenio Mérida</span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 leading-tight">100% bonificado continuo para afiliados activos.</p>
-                    </div>
-                  </button>
-                </div>
-
-                {/* Si es Cámara Gastronómica, pedir Código de Afiliado */}
-                {planType === 'cgm' && (
-                  <div className="pt-2 animate-fade-in space-y-2 bg-gradient-to-r from-amber-50/90 to-orange-50/50 p-4 rounded-xl border border-amber-300 shadow-sm">
-                    <label className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-amber-600" /> Código de Afiliado Cámara Gastronómica de Mérida *
-                    </label>
-                    <input
-                      type="text"
-                      value={cgmMemberCode}
-                      onChange={(e) => setCgmMemberCode(e.target.value.toUpperCase())}
-                      placeholder="Ej: CGM-104 (Ingresa tu código de afiliado)"
-                      required={planType === 'cgm'}
-                      className="w-full bg-white border-2 border-amber-500 rounded-xl px-4 py-3 text-slate-900 font-mono font-black text-sm uppercase placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-amber-500/20 transition-all shadow-sm"
-                    />
-                    <p className="text-[11px] text-amber-800 flex items-center gap-1.5 font-semibold">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      Tu membresía mensual está 100% cubierta por convenio mientras estés activo en la Cámara.
-                    </p>
                   </div>
-                )}
+                  <div className="text-right shrink-0">
+                    <span className="text-lg font-black text-orange-600">$19</span>
+                    <span className="text-[10px] text-slate-400 font-semibold block">/mes</span>
+                  </div>
+                </div>
               </div>
 
-              {/* Referral Source Selector ("¿Cómo te enteraste de Glubbi?") - Solo para Plan Estándar */}
-              {planType === 'standard' && (
-                <div className="bg-gradient-to-r from-orange-50/60 via-white to-purple-50/60 p-4.5 rounded-2xl border border-orange-200/80 space-y-3 shadow-sm select-none">
+              {/* Referral Source Selector ("¿Cómo te enteraste de Glubbi?") */}
+              <div className="bg-gradient-to-r from-orange-50/60 via-white to-purple-50/60 p-4.5 rounded-2xl border border-orange-200/80 space-y-3 shadow-sm select-none">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-orange-500" /> ¿Cómo te enteraste de Glubbi? *
@@ -551,18 +447,15 @@ export default function RegisterPage() {
                     </div>
                   )}
                 </div>
-              )}
 
               {/* STEP 1: Details Form */}
               <form onSubmit={handleSubmitDetails} className="space-y-5">
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-                    {planType === 'cgm' ? 'Afiliación por Convenio CGM' : 'Crea tu cuenta de Restaurante'}
+                    Crea tu cuenta de Restaurante
                   </h1>
                   <p className="text-slate-400 text-sm">
-                    {planType === 'cgm' 
-                      ? 'Completa los datos de tu comercio afiliado a la Cámara Gastronómica.' 
-                      : 'Completa el formulario. Te redirigimos al pago seguro en segundos.'}
+                    Completa el formulario. Te redirigimos al pago seguro en segundos.
                   </p>
                 </div>
 
@@ -832,57 +725,101 @@ export default function RegisterPage() {
                   <p className="text-slate-500 text-sm">Selecciona tu método de pago preferido. Acceso inmediato a Glubbi.</p>
                 </div>
 
+                {/* Billing Cycle Selector: Mensual ($19/mes) vs Anual ($190/año) */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle('monthly')}
+                    className={`p-4 rounded-2xl border-2 text-left transition-all ${
+                      billingCycle === 'monthly'
+                        ? 'border-orange-500 bg-orange-50/50 shadow-md ring-2 ring-orange-500/20'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-700">Plan Mensual</span>
+                      {billingCycle === 'monthly' && <CheckCircle2 className="w-4 h-4 text-orange-500" />}
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-black text-slate-900">$19</span>
+                      <span className="text-xs text-slate-500 font-semibold">/ mes</span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">Facturación cada 30 días</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setBillingCycle('annual')}
+                    className={`p-4 rounded-2xl border-2 text-left transition-all relative ${
+                      billingCycle === 'annual'
+                        ? 'border-orange-500 bg-orange-50/50 shadow-md ring-2 ring-orange-500/20'
+                        : 'border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="absolute -top-2.5 right-3 bg-emerald-600 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full shadow-sm">
+                      2 Meses Gratis
+                    </span>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-700">Plan Anual</span>
+                      {billingCycle === 'annual' && <CheckCircle2 className="w-4 h-4 text-orange-500" />}
+                    </div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-black text-slate-900">$190</span>
+                      <span className="text-xs text-slate-500 font-semibold">/ año</span>
+                    </div>
+                    <p className="text-[11px] text-emerald-700 font-bold mt-1">Ahorras $38 USD al año</p>
+                  </button>
+                </div>
+
                 {/* Subscription Summary Badge */}
                 <div className="bg-gradient-to-r from-orange-50/70 via-white to-purple-50/60 p-5 rounded-2xl border border-orange-200/80 flex items-center justify-between shadow-sm">
                   <div>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Plan Suscripción Restaurante</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Plan Pro Único</span>
                     <span className="text-lg font-black text-slate-900 block">
-                      {planType === 'cgm' ? 'Convenio Cámara Gastronómica de Mérida' : 'Glubbi SaaS Profesional'}
+                      {billingCycle === 'annual' ? 'Suscripción Anual (2 Meses Gratis)' : 'Suscripción Mensual'}
                     </span>
                     <span className="text-[11px] text-emerald-600 font-bold block mt-0.5">
-                      {planType === 'cgm' ? '✓ Membresía 100% bonificada por convenio institucional' : '✓ Cancela en cualquier momento sin contrato'}
+                      ✓ Todo el poder operativo de Glubbi ilimitado
                     </span>
                   </div>
                   <div className="text-right">
                     <span className="text-2xl font-black text-orange-600 block">
-                      {planType === 'cgm' ? '$0.00 USD' : (appliedCoupon ? `$${(19 * (1 - appliedCoupon.discount_percentage / 100)).toFixed(2)}` : '$19 USD')}
+                      ${finalUsdPrice.toFixed(appliedCoupon ? 2 : 0)} USD
                     </span>
                     <span className="text-[10px] text-slate-400 font-semibold block">
-                      {planType === 'cgm' ? 'por convenio' : '/ mes'}
+                      {billingCycle === 'annual' ? '/ año' : '/ mes'}
                     </span>
                   </div>
                 </div>
 
-                {/* Coupon Section (solo para Plan Estándar) */}
-                {planType === 'standard' && (
-                  <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4.5 space-y-2">
-                    <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 text-orange-500" /> ¿Tienes un código de descuento o cupón B2B?
-                    </label>
-                    <div className="flex gap-2">
-                      <input 
-                        value={couponCode}
-                        onChange={e => setCouponCode(e.target.value.toUpperCase())}
-                        placeholder="Ingresa tu cupón"
-                        className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono font-bold uppercase focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
-                      />
-                      <button 
-                        onClick={handleApplyCoupon}
-                        type="button"
-                        disabled={couponLoading || !couponCode}
-                        className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 disabled:opacity-50 transition-all shadow-sm"
-                      >
-                        {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Aplicar'}
-                      </button>
-                    </div>
-                    {couponError && <p className="text-red-500 text-xs font-semibold mt-1">{couponError}</p>}
-                    {appliedCoupon && (
-                      <p className="text-emerald-600 text-xs font-bold mt-1 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Cupón {appliedCoupon.code} aplicado: {appliedCoupon.discount_percentage}% de descuento otorgado.
-                      </p>
-                    )}
+                {/* Coupon Section */}
+                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4.5 space-y-2">
+                  <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-orange-500" /> ¿Tienes un código de descuento o cupón?
+                  </label>
+                  <div className="flex gap-2">
+                    <input 
+                      value={couponCode}
+                      onChange={e => setCouponCode(e.target.value.toUpperCase())}
+                      placeholder="Ingresa tu cupón"
+                      className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-mono font-bold uppercase focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                    />
+                    <button 
+                      onClick={handleApplyCoupon}
+                      type="button"
+                      disabled={couponLoading || !couponCode}
+                      className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-800 disabled:opacity-50 transition-all shadow-sm"
+                    >
+                      {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Aplicar'}
+                    </button>
                   </div>
-                )}
+                  {couponError && <p className="text-red-500 text-xs font-semibold mt-1">{couponError}</p>}
+                  {appliedCoupon && (
+                    <p className="text-emerald-600 text-xs font-bold mt-1 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Cupón {appliedCoupon.code} aplicado: {appliedCoupon.discount_percentage}% de descuento otorgado.
+                    </p>
+                  )}
+                </div>
 
                 {errorMsg && (
                   <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-600 text-xs font-semibold">
@@ -890,67 +827,21 @@ export default function RegisterPage() {
                   </div>
                 )}
 
-                {/* CGM Activation Card */}
-                {planType === 'cgm' ? (
-                  <div className="space-y-4 pt-1">
-                    <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white p-6 md:p-8 rounded-3xl shadow-xl relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-36 h-36 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10" />
-                      <div className="flex items-start gap-4 relative z-10">
-                        <div className="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0 text-3xl font-bold shadow-inner">
-                          🏛️
-                        </div>
-                        <div className="space-y-1.5">
-                          <span className="text-[11px] font-black uppercase tracking-wider bg-white/20 text-white px-3 py-0.5 rounded-full inline-block">
-                            Convenio Institucional Oficial
-                          </span>
-                          <h3 className="text-xl md:text-2xl font-black text-white">Membresía Cámara Gastronómica</h3>
-                          <p className="text-xs text-white/90 leading-relaxed">
-                            Código de Afiliado validado: <strong className="font-mono font-extrabold underline text-amber-200">{cgmMemberCode}</strong>. El costo de tu suscripción mensual es cubierto por el convenio institucional.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between">
-                        <div>
-                          <span className="text-xs text-white/80 font-semibold block">Total a pagar hoy:</span>
-                          <span className="text-2xl font-black text-white">$0.00 USD</span>
-                        </div>
-                        <span className="text-xs font-black uppercase bg-white/20 text-white px-3 py-1 rounded-full border border-white/30">
-                          ✓ 100% Bonificado
-                        </span>
-                      </div>
-
-                      <button
-                        onClick={handleSelectCgmRegistration}
-                        disabled={isLoading}
-                        className="w-full mt-6 bg-white hover:bg-amber-50 text-amber-900 font-black text-base py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-50"
-                      >
-                        {isLoading ? (
-                          <><Loader2 className="w-5 h-5 animate-spin" /> Activando tu cuenta por convenio...</>
-                        ) : (
-                          <>
-                            🏛️ Activar Mi Cuenta por Convenio CGM
-                            <ChevronRight className="w-5 h-5" />
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ) : appliedCoupon && appliedCoupon.discount_percentage === 100 ? (
+                {appliedCoupon && appliedCoupon.discount_percentage === 100 ? (
                   <div className="space-y-4 pt-1">
                     <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-6 rounded-3xl shadow-xl relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-10 -mt-10" />
                       <div className="flex items-start gap-4 relative z-10">
                         <div className="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0 text-2xl font-bold shadow-inner">
-                          🎁
+                          🏛️
                         </div>
                         <div className="space-y-1">
                           <span className="text-[11px] font-black uppercase tracking-wider bg-white/20 text-white px-3 py-0.5 rounded-full inline-block">
-                            Oferta Exclusiva de Bienvenida
+                            Cupón 100% Bonificado
                           </span>
-                          <h3 className="text-xl font-black text-white">60 Días 100% GRATIS Otorgados</h3>
+                          <h3 className="text-xl font-black text-white">Suscripción Bonificada Activa</h3>
                           <p className="text-xs text-white/90 leading-relaxed">
-                            Cupón de bienvenida <span className="font-extrabold underline">{appliedCoupon.code}</span> activo. Accede al sistema completo sin costo por tus primeros 2 meses (60 días).
+                            Cupón <span className="font-extrabold underline">{appliedCoupon.code}</span> validado. Total a pagar hoy: <strong>$0.00 USD</strong>.
                           </p>
                         </div>
                       </div>
@@ -964,7 +855,7 @@ export default function RegisterPage() {
                           <><Loader2 className="w-5 h-5 animate-spin" /> Activando tu cuenta...</>
                         ) : (
                           <>
-                            ✨ Activar Mis 60 Días Gratis Ahora
+                            ✅ Activar Mi Cuenta Ahora
                             <ChevronRight className="w-5 h-5" />
                           </>
                         )}
@@ -1057,9 +948,11 @@ export default function RegisterPage() {
 
                 <div className="bg-gradient-to-r from-orange-50/70 via-white to-amber-50/70 border border-orange-200 rounded-2xl p-5 space-y-3 shadow-sm">
                   <div className="flex justify-between items-center border-b border-orange-200/60 pb-3">
-                    <span className="text-slate-700 text-sm font-bold">Monto exacto a pagar ({appliedCoupon ? `Con ${appliedCoupon.discount_percentage}% desc.` : '$19 USD'}):</span>
+                    <span className="text-slate-700 text-sm font-bold">
+                      Monto exacto a pagar ({appliedCoupon ? `Con ${appliedCoupon.discount_percentage}% desc.` : `$${baseUsdPrice} USD ${billingCycle === 'annual' ? 'Anual' : 'Mensual'}`}):
+                    </span>
                     <span className="text-2xl font-black text-orange-600">
-                      Bs. {bcvRate ? (bcvRate * (appliedCoupon ? 19 * (1 - appliedCoupon.discount_percentage / 100) : 19)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Calculando...'}
+                      Bs. {bcvRate ? (bcvRate * finalUsdPrice).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Calculando...'}
                     </span>
                   </div>
                   <div className="text-sm text-slate-800 space-y-1 pt-1 font-medium">
@@ -1165,7 +1058,7 @@ export default function RegisterPage() {
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Redirigiendo al pago seguro...</h1>
                   <p className="text-slate-500 text-sm max-w-xs mx-auto">
-                    Tu cuenta ha sido creada. Te llevamos a Lemon Squeezy para completar tu suscripción de $19/mes.
+                    Tu cuenta ha sido creada. Te llevamos a Lemon Squeezy para completar tu suscripción de {billingCycle === 'annual' ? '$190/año' : '$19/mes'}.
                   </p>
                 </div>
 
@@ -1190,25 +1083,15 @@ export default function RegisterPage() {
             {/* STEP 3: Success */}
             {step === 'success' && (
               <div className="bg-white border border-slate-200/80 rounded-3xl p-8 md:p-12 shadow-2xl text-center space-y-6 animate-fade-in relative overflow-hidden">
-                <div className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto text-3xl border ${
-                  planType === 'cgm' 
-                    ? 'bg-amber-500/10 border-amber-500/20 text-amber-600' 
-                    : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500'
-                }`}>
-                  {planType === 'cgm' ? '🏛️' : <CheckCircle2 className="w-10 h-10 text-emerald-500" />}
+                <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto text-3xl border bg-emerald-500/10 border-emerald-500/20 text-emerald-500">
+                  <CheckCircle2 className="w-10 h-10 text-emerald-500" />
                 </div>
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-                    {planType === 'cgm' ? '¡Afiliación por Convenio Confirmada!' : '¡Cuenta Activada!'}
+                    ¡Cuenta Activada!
                   </h1>
                   <p className="text-slate-500 text-sm max-w-md mx-auto leading-relaxed">
-                    {planType === 'cgm' ? (
-                      <>
-                        Tu restaurante ha sido afiliado exitosamente bajo el convenio con la <strong>Cámara Gastronómica de Mérida</strong> (Código: <span className="font-mono font-bold text-amber-700">{cgmMemberCode}</span>). Tu membresía está 100% bonificada de forma continua.
-                      </>
-                    ) : (
-                      'Tu cuenta ha sido activada exitosamente con tu promoción de 60 días gratis. Accede a tu panel para configurar tu local.'
-                    )}
+                    Tu restaurante ha sido registrado exitosamente en Glubbi. Accede a tu panel de gerente para configurar tu menú y empezar a vender.
                   </p>
                 </div>
                 <Link
@@ -1224,101 +1107,6 @@ export default function RegisterPage() {
         )}
 
       </main>
-
-      {/* WELCOME POPUP MODAL */}
-      {showWelcomeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl border border-slate-100 space-y-6 relative overflow-hidden transform animate-scale-up">
-            {/* Top decorative gradient glow */}
-            <div className="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-orange-500 via-amber-500 to-teal-500" />
-            
-            <div className="text-center space-y-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 bg-orange-50 text-orange-700 border border-orange-200 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Opciones de Afiliación
-              </span>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight leading-tight">
-                Elige tu modalidad de registro
-              </h2>
-              <p className="text-xs text-slate-500">
-                Selecciona cómo deseas afiliar tu local hoy para comenzar de inmediato:
-              </p>
-            </div>
-
-            {/* 2 Selectable Options */}
-            <div className="space-y-3">
-              {/* Option 1: 60 Days Free */}
-              <div
-                onClick={() => setPlanType('standard')}
-                className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 ${
-                  planType === 'standard'
-                    ? 'border-emerald-500 bg-emerald-50/50 shadow-md ring-2 ring-emerald-500/20'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
-                  🎁
-                </div>
-                <div className="flex-1 space-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900">¡Tus primeros 60 Días 100% GRATIS!</h3>
-                    {planType === 'standard' && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-                  </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Cupón de bienvenida <strong className="text-emerald-600 font-bold">INICIOGLUBBI</strong> activo. Disfruta de 2 meses sin costo ($0.00 hoy), luego $19/mes.
-                  </p>
-                </div>
-              </div>
-
-              {/* Option 2: Cámara Gastronómica de Mérida */}
-              <div
-                onClick={() => setPlanType('cgm')}
-                className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-start gap-3.5 ${
-                  planType === 'cgm'
-                    ? 'border-amber-500 bg-amber-50/50 shadow-md ring-2 ring-amber-500/20'
-                    : 'border-slate-200 bg-white hover:border-amber-300'
-                }`}
-              >
-                <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 flex items-center justify-center text-2xl shrink-0">
-                  🏛️
-                </div>
-                <div className="flex-1 space-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-extrabold text-slate-900">Soy Miembro de la Cámara Gastronómica</h3>
-                    {planType === 'cgm' && <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />}
-                  </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    Convenio oficial Mérida. Suscripción continua <strong className="text-amber-800 font-bold">100% gratuita</strong> ingresando tu código de afiliado.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {planType === 'cgm' && (
-              <div className="space-y-1.5 animate-fade-in bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200">
-                <label className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                  <Award className="w-4 h-4 text-amber-600" /> Ingresa tu Código de Afiliado a la Cámara:
-                </label>
-                <input
-                  type="text"
-                  value={cgmMemberCode}
-                  onChange={(e) => setCgmMemberCode(e.target.value.toUpperCase())}
-                  placeholder="Ej: CGM-104 (o tu N° de Afiliado)"
-                  className="w-full bg-white border-2 border-amber-400 rounded-xl px-4 py-2.5 text-xs font-mono font-black uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-                />
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setShowWelcomeModal(false)}
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-base py-4 rounded-2xl shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2 active:scale-[0.98]"
-            >
-              {planType === 'cgm' ? '🏛️ Continuar con Convenio Cámara' : '🚀 Reclamar Mis 60 Días Gratis'}
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Footer */}
       <footer className="relative z-20 py-6 border-t border-white/10 text-center text-xs text-slate-400 w-full select-none">
