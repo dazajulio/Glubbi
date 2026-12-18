@@ -118,6 +118,14 @@ export default function GlubbiMarketplace() {
       return matchesSearch && matchesCategory;
     })
     .sort((a: any, b: any) => {
+      // Priorizar Mi Vaquita y Pescazul en los primeros lugares
+      const prioritySlugs = ['mi-vaquita', 'pescazul'];
+      const aPrio = prioritySlugs.indexOf(a.slug);
+      const bPrio = prioritySlugs.indexOf(b.slug);
+      if (aPrio !== -1 && bPrio === -1) return -1;
+      if (aPrio === -1 && bPrio !== -1) return 1;
+      if (aPrio !== -1 && bPrio !== -1) return aPrio - bPrio;
+
       // Priorizar patrocinados VIP activos (featured_tier > 0 y featured_until vigente)
       const now = new Date();
       const aFeatured = (a.featured_tier || 0) > 0 && a.featured_until && new Date(a.featured_until) > now;
