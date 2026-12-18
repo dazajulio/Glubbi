@@ -389,11 +389,12 @@ export async function POST(request: Request) {
     if (!manualPayment && !isCgm) {
       let checkoutUrl = '';
 
-      if (process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL) {
+      if (isAnnual || process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL) {
         checkoutUrl = buildCheckoutUrl({
           email,
           restaurantId: newRestaurantId,
           slug,
+          billingCycle: isAnnual ? 'annual' : 'monthly',
         });
       } else {
         // If env var is missing, return error before sending email

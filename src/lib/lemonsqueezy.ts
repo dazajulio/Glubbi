@@ -5,6 +5,9 @@
 import crypto from 'crypto';
 
 const CHECKOUT_BASE_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? '';
+const ANNUAL_CHECKOUT_BASE_URL =
+  process.env.NEXT_PUBLIC_LEMONSQUEEZY_ANNUAL_CHECKOUT_URL ??
+  'https://glubbi.lemonsqueezy.com/checkout/buy/c691631d-85c0-40aa-9a99-4ca432e3f741';
 const WEBHOOK_SECRET = process.env.LEMONSQUEEZY_WEBHOOK_SECRET ?? '';
 // Forzar el dominio real en producción para evitar redirecciones a deployments antiguos de Vercel (DEPLOYMENT_NOT_FOUND 404)
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL && !process.env.NEXT_PUBLIC_APP_URL.includes('vercel.app')) 
@@ -20,12 +23,15 @@ export function buildCheckoutUrl({
   email,
   restaurantId,
   slug,
+  billingCycle = 'monthly',
 }: {
   email: string;
   restaurantId: string;
   slug: string;
+  billingCycle?: 'monthly' | 'annual';
 }): string {
-  const url = new URL(CHECKOUT_BASE_URL);
+  const baseUrl = billingCycle === 'annual' ? ANNUAL_CHECKOUT_BASE_URL : CHECKOUT_BASE_URL;
+  const url = new URL(baseUrl);
 
   // Pre-rellenar el email en el checkout
   url.searchParams.set('checkout[email]', email);
