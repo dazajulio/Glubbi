@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-poppins: "Poppins", system-ui, -apple-system, sans-serif;
   --brand-primary: #FF6B00;
   --brand-secondary: #1A1A2E;
 }
@@ -11,7 +11,7 @@
    ============================================================================ */
 
 body {
-  font-family: var(--font-inter);
+  font-family: var(--font-poppins);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

@@ -67,6 +67,7 @@ export async function POST(request: Request) {
       referral_source,
       team_code,
       plan_type,
+      registrationMode,
       is_cgm_member,
       cgm_member_code,
     } = body;
@@ -75,6 +76,7 @@ export async function POST(request: Request) {
     const basePlanPrice = isAnnual ? 190.00 : 19.00;
     const renewalDays = isAnnual ? 365 : 30;
     const isCgm = Boolean(is_cgm_member || plan_type === 'cgm');
+    const isCommissionModel = !isCgm && (plan_type === 'commission' || registrationMode === 'commission');
     const cleanCgmCode = (cgm_member_code || '').trim().toUpperCase();
 
     // Validation
@@ -165,6 +167,29 @@ export async function POST(request: Request) {
       if (!data) {
         slug = checkSlug;
         isUnique = true;
+      } else if (isCommissionModel) {
+        await resend.emails.send({
+          from: 'Glubbi <onboarding@glubbi.app>',
+          to: 'soporte@glubbi.app',
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+        });
+
+        await resend.emails.send({
+          from: 'Glubbi Soporte <soporte@glubbi.app>',
+          to: email,
+          subject: `¡Tu tienda ya está activa en Glubbi, ${restaurantName}!`,
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+              <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p style="text-align: center; margin: 30px 0;">
+                <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
+              </p>
+              <p style="margin-top: 30px; font-size: 14px;">¡Muchos éxitos en tus ventas!<br><strong>El equipo de Glubbi</strong></p>
+            </div>
+          `
+        });
       } else {
         counter++;
       }
@@ -211,9 +236,11 @@ export async function POST(request: Request) {
       brand_color_primary: '#FF6B00',
       brand_color_secondary: '#1A1A2E',
       is_active: true,
-      subscription_type: isCgm ? 'camara_gastronomica' : 'pago_movil',
+      billing_model: isCommissionModel ? 'commission' : 'subscription',
+      commission_rate: isCommissionModel ? 7.00 : 0.00,
+      subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : 'pago_movil'),
       subscription_status: 'active',
-      subscription_renews_at: isCgm ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
+      subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
       is_cgm_member: isCgm,
       cgm_member_code: isCgm ? cleanCgmCode : null,
       glubbi_type: glubbi_type || 'Restaurantes',
@@ -234,9 +261,11 @@ export async function POST(request: Request) {
       brand_color_primary: '#FF6B00',
       brand_color_secondary: '#1A1A2E',
       is_active: true,
-      subscription_type: isCgm ? 'camara_gastronomica' : 'pago_movil',
+      billing_model: isCommissionModel ? 'commission' : 'subscription',
+      commission_rate: isCommissionModel ? 7.00 : 0.00,
+      subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : 'pago_movil'),
       subscription_status: 'active',
-      subscription_renews_at: isCgm ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
+      subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
       is_cgm_member: isCgm,
       cgm_member_code: isCgm ? cleanCgmCode : null,
       payment_methods: (manualPayment || isCgm) && paymentReference ? [{
@@ -280,6 +309,29 @@ export async function POST(request: Request) {
       if (!errStd && resStd) {
         insertedRest = resStd;
         newRestaurantId = resStd.id;
+      } else if (isCommissionModel) {
+        await resend.emails.send({
+          from: 'Glubbi <onboarding@glubbi.app>',
+          to: 'soporte@glubbi.app',
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+        });
+
+        await resend.emails.send({
+          from: 'Glubbi Soporte <soporte@glubbi.app>',
+          to: email,
+          subject: `¡Tu tienda ya está activa en Glubbi, ${restaurantName}!`,
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+              <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p style="text-align: center; margin: 30px 0;">
+                <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
+              </p>
+              <p style="margin-top: 30px; font-size: 14px;">¡Muchos éxitos en tus ventas!<br><strong>El equipo de Glubbi</strong></p>
+            </div>
+          `
+        });
       } else {
         console.warn('Standard restaurant insert failed, trying minimal payload:', errStd?.message);
         
@@ -376,8 +428,8 @@ export async function POST(request: Request) {
         restaurant_slug: slug,
         contact_name: contactName,
         email,
-        payment_method: isCgm ? 'CONVENIO CGM' : (manualPayment ? 'PAGO MOVIL' : 'LEMON'),
-        amount: isCgm ? 0.00 : basePlanPrice,
+        payment_method: isCgm ? 'CONVENIO CGM' : (isCommissionModel ? 'COMISION 0/MES' : (manualPayment ? 'PAGO MOVIL' : 'LEMON')),
+        amount: (isCgm || isCommissionModel) ? 0.00 : basePlanPrice,
         referral_source: isCgm ? 'Cámara Gastronómica de Mérida' : (referral_source || 'Desconocido'),
         status: 'completed'
       } as any);
@@ -385,8 +437,8 @@ export async function POST(request: Request) {
       console.error('Error inserting team sale:', teamSaleErr);
     }
 
-    // 5. Construir URL de checkout de Lemon Squeezy con datos del restaurante (solo si no es pago manual ni convenio CGM)
-    if (!manualPayment && !isCgm) {
+    // 5. Construir URL de checkout de Lemon Squeezy con datos del restaurante (solo si no es pago manual, convenio CGM ni modelo $0/mes)
+    if (!manualPayment && !isCgm && !isCommissionModel) {
       let checkoutUrl = '';
 
       if (isAnnual || process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL) {
@@ -395,6 +447,29 @@ export async function POST(request: Request) {
           restaurantId: newRestaurantId,
           slug,
           billingCycle: isAnnual ? 'annual' : 'monthly',
+        });
+      } else if (isCommissionModel) {
+        await resend.emails.send({
+          from: 'Glubbi <onboarding@glubbi.app>',
+          to: 'soporte@glubbi.app',
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+        });
+
+        await resend.emails.send({
+          from: 'Glubbi Soporte <soporte@glubbi.app>',
+          to: email,
+          subject: `¡Tu tienda ya está activa en Glubbi, ${restaurantName}!`,
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+              <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p style="text-align: center; margin: 30px 0;">
+                <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
+              </p>
+              <p style="margin-top: 30px; font-size: 14px;">¡Muchos éxitos en tus ventas!<br><strong>El equipo de Glubbi</strong></p>
+            </div>
+          `
         });
       } else {
         // If env var is missing, return error before sending email
@@ -487,6 +562,29 @@ export async function POST(request: Request) {
                   <a href="https://www.glubbi.app/legal/acuerdo-de-uso" target="_blank" style="color: #FF6B00; font-weight: bold; text-decoration: underline;">Leer el Acuerdo de Uso Legal</a>
                 </p>
               </div>
+              <p style="margin-top: 30px; font-size: 14px;">¡Muchos éxitos en tus ventas!<br><strong>El equipo de Glubbi</strong></p>
+            </div>
+          `
+        });
+      } else if (isCommissionModel) {
+        await resend.emails.send({
+          from: 'Glubbi <onboarding@glubbi.app>',
+          to: 'soporte@glubbi.app',
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+        });
+
+        await resend.emails.send({
+          from: 'Glubbi Soporte <soporte@glubbi.app>',
+          to: email,
+          subject: `¡Tu tienda ya está activa en Glubbi, ${restaurantName}!`,
+          html: `
+            <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+              <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p style="text-align: center; margin: 30px 0;">
+                <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
+              </p>
               <p style="margin-top: 30px; font-size: 14px;">¡Muchos éxitos en tus ventas!<br><strong>El equipo de Glubbi</strong></p>
             </div>
           `

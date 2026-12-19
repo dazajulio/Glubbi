@@ -9,6 +9,41 @@ export async function POST(request: Request) {
     const { items, restaurantId, tableId, customer, paymentMethod, total } = body;
 
     const supabaseAdmin = createAdminClient();
+    const targetRestaurantId = restaurantId || GLUBBI_ID;
+
+    // 0. Check restaurant billing model & commission debt limit (safe if columns not yet migrated)
+    let commissionRate = 0;
+    let commissionAmount = 0;
+    try {
+      const { data: restData } = await supabaseAdmin
+        .from('restaurants')
+        .select('is_active, billing_model, commission_rate, commission_debt, max_debt_limit')
+        .eq('id', targetRestaurantId)
+        .maybeSingle() as any;
+
+      if (restData) {
+        if (restData.is_active === false) {
+          return NextResponse.json(
+            { success: false, error: 'Este comercio no está disponible en este momento.' },
+            { status: 403 }
+          );
+        }
+        if (restData.billing_model === 'commission') {
+          const debt = Number(restData.commission_debt || 0);
+          const limit = Number(restData.max_debt_limit ?? 25);
+          if (limit > 0 && debt >= limit) {
+            return NextResponse.json(
+              { success: false, error: 'El comercio ha alcanzado temporalmente su límite operativo. Contacta al local.' },
+              { status: 403 }
+            );
+          }
+          commissionRate = Number(restData.commission_rate ?? 7);
+          commissionAmount = Number(((Number(total || 0) * commissionRate) / 100).toFixed(2));
+        }
+      }
+    } catch (_) {
+      // Fallback gracefully if migration columns are pending
+    }
 
     // 1. Upsert customer
     let customerId = null;
@@ -16,7 +51,7 @@ export async function POST(request: Request) {
       const { data: custData, error: custErr } = await supabaseAdmin
         .from('customers')
         .upsert({
-          restaurant_id: GLUBBI_ID,
+          restaurant_id: targetRestaurantId,
           email: customer.email,
           name: customer.name,
           phone: customer.phone,
@@ -37,7 +72,7 @@ export async function POST(request: Request) {
     const { data: order, error: orderError } = await supabaseAdmin
       .from('orders')
       .insert({
-        restaurant_id: GLUBBI_ID,
+        restaurant_id: targetRestaurantId,
         table_id: tableId,
         customer_id: customerId,
         order_number: parseInt(orderNumber),
@@ -85,7 +120,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ 
       success: true, 
       orderId: order.id, 
-      orderNumber: order.orderNumber,
+      orderNumber: order.order_number,
+      commissionRate,
+      commissionAmount,
       clientSecret 
     });
 

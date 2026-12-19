@@ -213,8 +213,33 @@ export default function RegisterPage() {
     }
 
     setIsLoading(true);
-    setIsLoading(false);
-    setStep('payment_selection');
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          manualPayment: false,
+          registrationMode: 'commission',
+          plan_type: 'commission',
+          referral_source: referralSource,
+          team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
+          is_cgm_member: false,
+        }),
+      });
+
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        throw new Error(result?.error || 'Error en el servidor al registrar tu tienda. Intenta de nuevo.');
+      }
+
+      setRegisteredSlug(result.slug);
+      setStep('success');
+    } catch (err: any) {
+      setErrorMsg(err.message || 'Error inesperado.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleSelectLemonSqueezy = async () => {
@@ -372,14 +397,14 @@ export default function RegisterPage() {
             {/* LEFT COLUMN: Registration Form */}
             <div className="bg-white border border-slate-200/80 p-6 md:p-8 rounded-3xl flex flex-col justify-start gap-y-6 shadow-xl shadow-slate-200/40 relative overflow-hidden">
               
-              {/* Modalidad de Afiliación - Plan Pro Único */}
+              {/* Modalidad de Afiliación - $0/mes por Comisión */}
               <div className="bg-slate-50/80 border border-slate-200/90 p-4.5 rounded-2xl space-y-3 shadow-sm select-none">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-orange-500" /> Modalidad de Afiliación
                   </label>
-                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-orange-500/10 text-orange-700 border-orange-500/20">
-                    Plan Profesional
+                  <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border bg-emerald-500/10 text-emerald-700 border-emerald-500/20">
+                    Cero Costo Fijo
                   </span>
                 </div>
 
@@ -388,16 +413,16 @@ export default function RegisterPage() {
                     <span className="text-2xl shrink-0 mt-0.5">🚀</span>
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-black text-slate-900">Plan Pro Único</span>
-                        <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Contrato</span>
+                        <span className="text-sm font-black text-slate-900">Plan Socio Glubbi</span>
+                        <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Mensualidad</span>
                       </div>
                       <p className="text-[11px] text-slate-500 leading-tight">
-                        Todo el poder operativo de Glubbi en un solo plan ilimitado.
+                        Abre tu tienda gratis hoy. Solo pagas una comisión del 7% por cada venta completada.
                       </p>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-lg font-black text-orange-600">$19</span>
+                    <span className="text-lg font-black text-emerald-600">$0</span>
                     <span className="text-[10px] text-slate-400 font-semibold block">/mes</span>
                   </div>
                 </div>
@@ -452,10 +477,10 @@ export default function RegisterPage() {
               <form onSubmit={handleSubmitDetails} className="space-y-5">
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-                    Crea tu cuenta de Restaurante
+                    Crea tu cuenta de Comercio
                   </h1>
                   <p className="text-slate-400 text-sm">
-                    Completa el formulario. Te redirigimos al pago seguro en segundos.
+                    Completa el formulario y activa tu tienda gratis ($0/mes) en segundos.
                   </p>
                 </div>
 
@@ -649,9 +674,9 @@ export default function RegisterPage() {
                   className="w-full mt-4 flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl h-14 text-base transition-all shadow-[0_4px_20px_rgba(249,115,22,0.2)] active:scale-[0.99] disabled:opacity-60"
                 >
                   {isLoading ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" /> Creando cuenta...</>
+                    <><Loader2 className="w-5 h-5 animate-spin" /> Activando tu tienda...</>
                   ) : (
-                    <>Continuar al pago seguro <ChevronRight className="w-5 h-5" /></>
+                    <>Crear Mi Tienda Gratis ($0/mes) <ChevronRight className="w-5 h-5" /></>
                   )}
                 </button>
               </form>
@@ -691,17 +716,17 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <div className="mt-8 p-5 bg-gradient-to-br from-white via-orange-50/40 to-purple-50/20 rounded-2xl border border-orange-200/80 shadow-md flex items-start gap-4 select-none">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-500 to-orange-600 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-orange-500/20">
-                  $19
+              <div className="mt-8 p-5 bg-gradient-to-br from-white via-orange-50/40 to-emerald-50/30 rounded-2xl border border-orange-200/80 shadow-md flex items-start gap-4 select-none">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-lg shadow-emerald-500/20">
+                  $0
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-base font-black text-slate-900">Suscripción $19/mes</span>
-                    <span className="text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full">Sin Contrato</span>
+                    <span className="text-base font-black text-slate-900">Registro $0/mes</span>
+                    <span className="text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full">7% por Venta</span>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Máxima transparencia y libertad. Sin contratos de permanencia ni comisiones ocultas por tus ventas. Cancela o suspende cuando quieras.
+                    Sin mensualidades fijas ni tarjeta para comenzar. Solo pagas una comisión del 7% por cada pedido concretado en tu tienda.
                   </p>
                 </div>
               </div>
