@@ -301,7 +301,7 @@ export default function GlubbiMarketplace() {
         title="Mejores Ofertas" 
         subtitle="Descuentos que no puedes dejar pasar"
         icon={<Sparkles className="w-5 h-5 text-purple-500" />}
-        restaurants={filteredRestaurants.filter((r: any) => r.discount_percentage > 0).slice(0, 4)}
+        restaurants={filteredRestaurants.filter((r: any) => r.discount_percentage > 0 || r.slug === 'pescazul').slice(0, 4)}
         tagText="TENDENCIA"
         tagColor="bg-blue-500 text-white"
       />
