@@ -47,14 +47,14 @@ export default function AcuerdoDeUso() {
           <section className="space-y-4">
             <h2 className="text-xl font-bold text-slate-900 border-b border-slate-200 pb-2 flex items-center gap-2">
               <span className="bg-orange-100 text-orange-600 w-8 h-8 rounded-lg flex items-center justify-center text-sm">3</span> 
-              Facturación y Pagos
+              Facturación, Comisiones y Liquidaciones
             </h2>
             <div className="pl-10 space-y-3">
-              <p><strong>3.1. Mensualidad y Planes:</strong> El costo base por el uso ordinario de la plataforma es de <strong>$19 USD mensuales</strong> (o <strong>$190 USD anuales</strong> con dos meses bonificados). En caso de aplicar cupones promocionales o convenios institucionales oficiales, el descuento correspondiente se reflejará al momento del registro y facturación.</p>
-              <p><strong>3.2. Cobro Automatizado:</strong> Si El Cliente afilia una tarjeta internacional (vía Lemon Squeezy), acepta que la plataforma de pagos debite automáticamente la mensualidad en su fecha de corte.</p>
-              <p><strong>3.3. Pago Móvil / Manuales:</strong> Si El Cliente opta por pagos manuales, es su estricta obligación reportar dicho pago en el módulo "Suscripción" de su Panel, al menos el mismo día de su vencimiento. El monto en moneda local será calculado a la tasa oficial (BCV) del día.</p>
-              <p><strong>3.4. Suspensión por Impago:</strong> Si transcurren <strong>cinco (5) días calendario</strong> posteriores a la fecha de vencimiento sin acreditación del pago, el sistema <strong>suspenderá automáticamente</strong> la cuenta (bloqueando el acceso administrativo y desactivando el menú público).</p>
-              <p><strong>3.5. Ausencia de Reembolsos:</strong> Todos los pagos realizados por el uso de la plataforma son estrictamente <strong>no reembolsables</strong>.</p>
+              <p><strong>3.1. Modelo $0/mes y Comisión por Operación:</strong> El registro y acceso operativo a la plataforma tiene un costo fijo de <strong>$0 USD mensuales</strong> bajo el modelo de Comisión Pura, aplicándose una comisión tecnológica del <strong>7%</strong> sobre el monto total de cada pedido confirmado (salvo convenios institucionales oficiales como la Cámara Gastronómica de Mérida o acuerdos comerciales específicos).</p>
+              <p><strong>3.2. Cupo Operativo y Liquidación:</strong> Debido a que los pagos de los comensales ingresan directamente a las cuentas configuradas por El Cliente, las comisiones generadas se acumulan en su saldo de cuenta hasta un cupo operativo inicial de <strong>$25 USD</strong> (ajustable según historial). Al acercarse o alcanzar dicho límite, El Cliente deberá reportar la liquidación en el módulo "Facturación" de su Panel (Pago Móvil, Zelle o transferencia). El monto en moneda local será calculado a la tasa oficial (BCV) del día.</p>
+              <p><strong>3.3. Pausa por Límite de Cupo:</strong> Si el saldo acumulado por liquidar alcanza el cupo operativo máximo sin reporte y acreditación de pago, el sistema <strong>pausará temporalmente</strong> la recepción de nuevos pedidos hasta que se verifique la liquidación correspondiente.</p>
+              <p><strong>3.4. Planes o Convenios Especiales:</strong> En caso de comercios con planes de suscripción heredados o pagos automatizados vía Lemon Squeezy, regirán las condiciones vigentes de su ciclo contratado.</p>
+              <p><strong>3.5. Ausencia de Reembolsos:</strong> Todas las liquidaciones y pagos realizados por comisiones devengadas o servicios de la plataforma son estrictamente <strong>no reembolsables</strong>.</p>
             </div>
           </section>
 
@@ -66,7 +66,7 @@ export default function AcuerdoDeUso() {
             <div className="pl-10 space-y-3">
               <p><strong>4.1. Conflictos con Consumidores:</strong> Glubbi actúa exclusivamente como un conducto tecnológico. El Cliente es <strong>100% responsable legal y moralmente</strong> ante sus comensales por la calidad de alimentos, intoxicaciones, demoras de delivery, y disputas de cobros.</p>
               <p><strong>4.2. Exoneración:</strong> El Cliente exime expresamente a Glubbi y sus filiales de cualquier demanda, multa o reclamo iniciado por un consumidor final o entidad gubernamental.</p>
-              <p><strong>4.3. Límite Económico:</strong> En caso de responsabilidad legal demostrable por fallas del sistema, la responsabilidad máxima de Glubbi se limitará al monto equivalente a una (1) mensualidad pagada por El Cliente.</p>
+              <p><strong>4.3. Límite Económico:</strong> En caso de responsabilidad legal demostrable por fallas del sistema, la responsabilidad máxima de Glubbi se limitará al monto equivalente a las comisiones efectivamente liquidadas por El Cliente durante los últimos treinta (30) días.</p>
             </div>
           </section>
 

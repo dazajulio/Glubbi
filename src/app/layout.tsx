@@ -11,7 +11,7 @@ const poppins = Poppins({
 
 const siteTitle = 'Glubbi | Plataforma de Pedidos Online';
 const siteDescription =
-  'Automatiza los pedidos de tu restaurante, dark kitchen o comercio. Menú digital interactivo, autopedido por QR en mesa, delivery directo por WhatsApp y monitor de cocina (KDS) sin comisiones.';
+  'Automatiza los pedidos de tu restaurante, dark kitchen o comercio. Menú digital interactivo, autopedido por QR en mesa, delivery directo por WhatsApp y monitor de cocina (KDS) con $0 de mensualidad fija.';
 const siteUrl = 'https://glubbi.app';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     'menu digital qr',
     'automatizar pedidos whatsapp',
     'pantalla de cocina kds',
-    'delivery sin comisiones',
+    'delivery para comercios',
     'dark kitchen software',
     'autopedido en mesa',
     'glubbi',

@@ -63,22 +63,22 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-white tracking-tight">3. Registro, Suscripción y Tarifas</h2>
+            <h2 className="text-xl font-bold text-white tracking-tight">3. Registro, Modelo de Tarifas y Comisiones</h2>
             <p>
-              Para acceder al Servicio, el Usuario debe completar el formulario de registro y realizar el pago correspondiente a la suscripción activa. Glubbi se ofrece bajo una tarifa única mensual de <strong>$19.00 USD (diecinueve dólares estadounidenses)</strong>. 
+              Para acceder al Servicio, el Usuario debe completar el formulario de registro comercial. Glubbi opera bajo un modelo de <strong>$0.00 USD de mensualidad fija</strong> y una <strong>comisión tecnológica del 7% por cada pedido confirmado</strong> (salvo convenios institucionales vigentes como la Cámara Gastronómica de Mérida o acuerdos específicos).
             </p>
             <p>
-              El cobro se realiza de forma recurrente cada treinta (30) días a partir de la fecha de activación. La contratación es mensual y no existe ningún compromiso de permanencia ni contrato anual forzoso. El Usuario puede solicitar la no renovación o la cancelación de su suscripción en cualquier momento directamente desde su panel administrativo.
+              Dado que los pagos de los comensales ingresan directamente a las cuentas configuradas por el Comercio, las comisiones generadas se acumulan en un saldo operativo con un límite inicial de <strong>$25.00 USD</strong>. Al alcanzar o acercarse a dicho cupo, el Comercio deberá reportar su liquidación desde el módulo de Facturación para continuar recibiendo pedidos sin interrupciones. No existe compromiso de permanencia ni contrato anual forzoso.
             </p>
             <p>
-              Todos los cargos son facturados por adelantado y no son reembolsables. No se emitirán reembolsos ni créditos por meses parciales de uso del Servicio, ni por meses en los que el Usuario mantenga la cuenta activa sin utilizarla. Al cancelar la suscripción, el Restaurante mantendrá el acceso al panel administrativo y sus funciones hasta el final del ciclo de facturación mensual pagado en curso.
+              Las liquidaciones por comisiones devengadas sobre pedidos ya procesados no son reembolsables. El Usuario puede exportar sus datos y dejar de operar en la plataforma en cualquier momento una vez liquidado su saldo pendiente.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-white tracking-tight">4. Limitación de Responsabilidad y Relación Comercial</h2>
             <p>
-              glubbi.app actúa exclusivamente como un proveedor de tecnología y canal de comunicación. Glubbi <strong>no comercializa productos, no cobra comisiones sobre las ventas</strong> realizadas por los establecimientos afiliados, <strong>no procesa directamente los fondos de pago de los comensales</strong> (los cuales son gestionados directamente por las pasarelas de pago configuradas de forma independiente por cada restaurante, como Stripe o terminales físicas) y <strong>no coordina entregas ni envíos a domicilio (delivery)</strong>. La logística de despacho, preparación de alimentos y cobro final es responsabilidad absoluta y exclusiva del Restaurante.
+              glubbi.app actúa exclusivamente como un proveedor de tecnología y canal de comunicación. Glubbi <strong>no comercializa productos propios</strong>, <strong>no procesa ni retiene directamente los fondos de pago de los comensales</strong> (los cuales son recibidos de forma directa por los medios de pago configurados independientemente por cada comercio, como Pago Móvil, Zelle, efectivo o pasarelas propias) y <strong>no coordina entregas ni envíos a domicilio (delivery)</strong>. La logística de despacho, preparación de alimentos y cobro final es responsabilidad absoluta y exclusiva del Comercio.
             </p>
             <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4 mt-4">
               <h3 className="text-orange-400 font-bold mb-2">Responsabilidad ante el Consumidor (Comensal)</h3>

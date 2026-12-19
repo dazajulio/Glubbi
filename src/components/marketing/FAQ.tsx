@@ -13,16 +13,20 @@ const FAQS = [
     a: 'La mayoría de los restaurantes están operando su menú digital y KDS en menos de 48 horas. Nuestro equipo de onboarding carga tu menú inicial por ti.',
   },
   {
+    q: '¿Cómo funciona el cobro de $0/mes y comisión por venta?',
+    a: 'No pagas ninguna mensualidad fija para activar tu tienda. Tus clientes pagan directo a tus cuentas (Pago Móvil, Zelle, efectivo o tarjeta) y Glubbi registra una comisión del 7% sobre cada pedido confirmado, con un cupo operativo inicial de $25 que liquidas fácilmente desde tu panel.',
+  },
+  {
     q: '¿Puedo tener varias sucursales con el mismo panel?',
     a: 'Sí. La arquitectura es de alto rendimiento: cada sucursal tiene su propio slug y datos aislados, permitiéndote gestionar múltiples sucursales de forma unificada desde tu panel.',
   },
   {
-    q: '¿Qué pasa con mis datos si cancelo?',
-    a: 'Tus datos son tuyos. Puedes exportar tu historial de pedidos, clientes y catálogo en cualquier momento, incluso antes de cancelar.',
+    q: '¿Qué pasa con mis datos si dejo de usar la plataforma?',
+    a: 'Tus datos son tuyos. Puedes exportar tu historial de pedidos, clientes y catálogo en cualquier momento.',
   },
   {
     q: '¿Hay permanencia mínima o contrato forzoso?',
-    a: 'Ninguno. La suscripción al Plan Pro es mensual y puedes cancelar cuando quieras directamente desde tu panel de administración.',
+    a: 'Ninguno. Al trabajar con $0 de mensualidad fija, no tienes ataduras ni contratos anuales forzosos: solo pagas comisión cuando realizas ventas.',
   },
 ];
 
@@ -44,7 +48,7 @@ export function FAQ() {
               <div key={item.q} className="border border-slate-100 rounded-2xl bg-slate-50/50 overflow-hidden shadow-sm shadow-slate-100/10">
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-slate-50"
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-slate-50 cursor-pointer"
                 >
                   <span className="text-slate-900 font-semibold">{item.q}</span>
                   <ChevronDown
