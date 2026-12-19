@@ -67,10 +67,13 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
       const r = restData as unknown as RestaurantSubscription;
       setRestaurant(r);
 
+      const isCgmMember = Boolean(
+        r.is_cgm_member || r.subscription_type === 'camara_gastronomica'
+      );
       const isCommission =
-        r.billing_model === 'commission' ||
-        r.subscription_type === 'commission' ||
-        r.subscription_status === 'commission';
+        !isCgmMember &&
+        r.billing_model !== 'subscription' &&
+        r.billing_model !== 'fixed';
 
       if (isCommission) {
         const debt = Number(r.commission_debt ?? 0);
@@ -135,9 +138,8 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
   const isCommission = Boolean(
     restaurant &&
       !isCgm &&
-      (restaurant.billing_model === 'commission' ||
-        restaurant.subscription_type === 'commission' ||
-        restaurant.subscription_status === 'commission')
+      restaurant.billing_model !== 'subscription' &&
+      restaurant.billing_model !== 'fixed'
   );
 
   const commissionRate = Number(restaurant?.commission_rate ?? 7);

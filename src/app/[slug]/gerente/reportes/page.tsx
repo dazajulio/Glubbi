@@ -109,10 +109,13 @@ export default function ReportesPage() {
       setRestaurantId(r.id);
       setRestaurantName(r.name || 'Mi Comercio');
 
+      const isCgmMember = Boolean(
+        r.is_cgm_member || r.subscription_type === 'camara_gastronomica'
+      );
       const isCommission =
-        r.billing_model === 'commission' ||
-        r.subscription_type === 'commission' ||
-        r.subscription_status === 'commission';
+        !isCgmMember &&
+        r.billing_model !== 'subscription' &&
+        r.billing_model !== 'fixed';
 
       setBilling({
         isCommissionModel: isCommission,
