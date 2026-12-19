@@ -2,7 +2,19 @@
 
 import { useState, useEffect, use, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { CreditCard, Upload, CheckCircle2, Clock, XCircle, Calendar, ShieldCheck, Copy, Check } from 'lucide-react';
+import {
+  CreditCard,
+  Upload,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Calendar,
+  ShieldCheck,
+  Copy,
+  Check,
+  Wallet,
+  AlertTriangle,
+} from 'lucide-react';
 
 type RestaurantSubscription = {
   id: string;
@@ -13,6 +25,10 @@ type RestaurantSubscription = {
   subscription_type: string;
   is_cgm_member?: boolean;
   cgm_member_code?: string | null;
+  billing_model?: string | null;
+  commission_rate?: number | null;
+  commission_debt?: number | null;
+  max_debt_limit?: number | null;
 };
 
 type PaymentReport = {
@@ -32,8 +48,8 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-  
-  const [amount, setAmount] = useState('19.00');
+
+  const [amount, setAmount] = useState('0.00');
   const [reference, setReference] = useState('');
   const [bank, setBank] = useState('');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
@@ -43,17 +59,30 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
   const loadData = useCallback(async () => {
     const { data: restData } = await supabase
       .from('restaurants')
-      .select('id, name, is_active, subscription_status, subscription_renews_at, subscription_type, is_cgm_member, cgm_member_code')
+      .select('*')
       .eq('slug', slug)
       .single();
 
     if (restData) {
-      setRestaurant(restData);
-      
+      const r = restData as unknown as RestaurantSubscription;
+      setRestaurant(r);
+
+      const isCommission =
+        r.billing_model === 'commission' ||
+        r.subscription_type === 'commission' ||
+        r.subscription_status === 'commission';
+
+      if (isCommission) {
+        const debt = Number(r.commission_debt ?? 0);
+        setAmount(debt > 0 ? debt.toFixed(2) : '0.00');
+      } else {
+        setAmount('19.00');
+      }
+
       const { data: payData } = await supabase
         .from('payment_reports')
         .select('*')
-        .eq('restaurant_id', restData.id)
+        .eq('restaurant_id', r.id)
         .order('created_at', { ascending: false });
 
       if (payData) {
@@ -75,20 +104,18 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!restaurant?.id || !amount || !reference || !bank || !date) return;
-    
+
     setLoading(true);
-    const { error } = await supabase
-      .from('payment_reports')
-      .insert([
-        {
-          restaurant_id: restaurant.id,
-          amount: parseFloat(amount),
-          reference_number: reference,
-          bank_name: bank,
-          payment_date: date,
-          status: 'pending'
-        }
-      ]);
+    const { error } = await supabase.from('payment_reports').insert([
+      {
+        restaurant_id: restaurant.id,
+        amount: parseFloat(amount),
+        reference_number: reference,
+        bank_name: bank,
+        payment_date: date,
+        status: 'pending',
+      },
+    ]);
 
     if (!error) {
       setSuccess(true);
@@ -102,11 +129,34 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
     setLoading(false);
   };
 
-  // Days remaining calculation
+  const isCgm = Boolean(
+    restaurant && (restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica')
+  );
+  const isCommission = Boolean(
+    restaurant &&
+      !isCgm &&
+      (restaurant.billing_model === 'commission' ||
+        restaurant.subscription_type === 'commission' ||
+        restaurant.subscription_status === 'commission')
+  );
+
+  const commissionRate = Number(restaurant?.commission_rate ?? 7);
+  const commissionDebt = Number(restaurant?.commission_debt ?? 0);
+  const maxDebtLimit = Number(restaurant?.max_debt_limit ?? 25);
+  const debtRatio = maxDebtLimit > 0 ? Math.min(100, Math.round((commissionDebt / maxDebtLimit) * 100)) : 0;
+
   let daysRemaining: number | null = null;
   let statusBadge = { label: 'Activo', bg: 'bg-emerald-100 text-emerald-700 border-emerald-300' };
 
-  if (restaurant?.subscription_renews_at) {
+  if (isCommission) {
+    if (!restaurant?.is_active || (maxDebtLimit > 0 && commissionDebt >= maxDebtLimit)) {
+      statusBadge = { label: 'Límite Alcanzado', bg: 'bg-red-100 text-red-700 border-red-300' };
+    } else if (debtRatio >= 80) {
+      statusBadge = { label: 'Liquidación Próxima', bg: 'bg-amber-100 text-amber-800 border-amber-300' };
+    } else {
+      statusBadge = { label: 'Cuenta al Día', bg: 'bg-emerald-100 text-emerald-700 border-emerald-300' };
+    }
+  } else if (restaurant?.subscription_renews_at) {
     const renewsDate = new Date(restaurant.subscription_renews_at);
     const today = new Date();
     const diffTime = renewsDate.getTime() - today.getTime();
@@ -123,94 +173,168 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
     <div className="p-4 md:p-8 max-w-4xl mx-auto space-y-8 pb-32">
       <div>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <CreditCard className="w-7 h-7 text-orange-500" /> Estado de Suscripción & Pagos
+          {isCommission ? (
+            <Wallet className="w-7 h-7 text-orange-500" />
+          ) : (
+            <CreditCard className="w-7 h-7 text-orange-500" />
+          )}
+          {isCommission ? 'Facturación & Liquidaciones' : 'Estado de Facturación & Pagos'}
         </h1>
-        <p className="text-gray-500 mt-1">
-          Gestiona tu membresía de Glubbi y reporta tus pagos móviles mensuales.
+        <p className="text-gray-500 mt-1 text-sm">
+          {isCommission
+            ? 'Consulta tu saldo acumulado por comisiones de venta y reporta tus liquidaciones a Glubbi.'
+            : 'Gestiona tu cuenta comercial de Glubbi y reporta tus pagos móviles.'}
         </p>
       </div>
 
       {/* ── Status Card ────────────────────────────────────────────── */}
       {restaurant && (
-        <div className={`text-white rounded-2xl p-6 shadow-xl border relative overflow-hidden ${
-          restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica'
-            ? 'bg-gradient-to-br from-slate-900 via-amber-950/40 to-slate-900 border-amber-500/30'
-            : 'bg-gradient-to-br from-slate-900 via-slate-800 to-zinc-900 border-slate-700/60'
-        }`}>
+        <div
+          className={`text-white rounded-2xl p-6 shadow-xl border relative overflow-hidden ${
+            isCgm
+              ? 'bg-gradient-to-br from-slate-900 via-amber-950/40 to-slate-900 border-amber-500/30'
+              : 'bg-gradient-to-br from-slate-900 via-slate-800 to-zinc-900 border-slate-700/60'
+          }`}
+        >
           <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-          
+
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-700/80 pb-5">
             <div>
               <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1">
-                {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica' 
-                  ? '🏛️ Convenio Institucional Cámara Gastronómica' 
-                  : 'Plan Mensual Restaurante'}
+                {isCgm
+                  ? '🏛️ Convenio Institucional Cámara Gastronómica'
+                  : isCommission
+                  ? `⚡ Modelo Comisión Pura ($0/mes · ${commissionRate}% por pedido)`
+                  : 'Plan Mensual Comercio'}
               </span>
               <h2 className="text-xl font-extrabold">{restaurant.name}</h2>
             </div>
-            <span className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
-              restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica'
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : statusBadge.bg
-            }`}>
-              {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica'
-                ? '🏛️ Convenio Mérida Activo'
-                : statusBadge.label}
+            <span
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${
+                isCgm
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                  : statusBadge.bg
+              }`}
+            >
+              {isCgm ? '🏛️ Convenio Mérida Activo' : statusBadge.label}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-5">
-            <div>
-              <p className="text-xs text-slate-400 font-medium">Monto Mensual</p>
-              <p className="text-2xl font-black text-white mt-0.5">
-                {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica' ? (
-                  <>
-                    $0.00 <span className="text-xs text-amber-400 font-semibold">(100% Bonificado)</span>
-                  </>
-                ) : (
-                  <>$19.00 <span className="text-xs text-slate-400 font-normal">/ mes</span></>
+          {isCommission ? (
+            <div className="space-y-4 pt-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div>
+                  <p className="text-xs text-slate-400 font-medium">Saldo por Liquidar</p>
+                  <p className="text-2xl font-black text-white mt-0.5">
+                    ${commissionDebt.toFixed(2)}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-400 font-medium">Cupo Operativo Máximo</p>
+                  <p className="text-2xl font-black text-slate-200 mt-0.5">
+                    ${maxDebtLimit.toFixed(2)}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-xs text-slate-400 font-medium">Cuota Fija Mensual</p>
+                  <p className="text-2xl font-black text-emerald-400 mt-0.5">
+                    $0.00 <span className="text-xs text-slate-400 font-normal">/ mes</span>
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+                  <span>Uso del cupo operativo</span>
+                  <span className="font-bold">{debtRatio}%</span>
+                </div>
+                <div className="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      debtRatio >= 80 ? 'bg-amber-400' : 'bg-emerald-400'
+                    }`}
+                    style={{ width: `${debtRatio}%` }}
+                  />
+                </div>
+                {debtRatio >= 80 && (
+                  <p className="text-xs text-amber-300 mt-2 flex items-center gap-1.5 font-medium">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                    Estás cerca del límite operativo. Reporta una liquidación para mantener tus pedidos sin interrupciones.
+                  </p>
                 )}
-              </p>
+              </div>
             </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-5">
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Monto Mensual</p>
+                <p className="text-2xl font-black text-white mt-0.5">
+                  {isCgm ? (
+                    <>
+                      $0.00 <span className="text-xs text-amber-400 font-semibold">(100% Bonificado)</span>
+                    </>
+                  ) : (
+                    <>
+                      $19.00 <span className="text-xs text-slate-400 font-normal">/ mes</span>
+                    </>
+                  )}
+                </p>
+              </div>
 
-            <div>
-              <p className="text-xs text-slate-400 font-medium flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-orange-400" /> 
-                {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica' ? 'Código de Afiliado' : 'Próximo Vencimiento'}
-              </p>
-              <p className="text-base font-bold text-slate-200 mt-0.5">
-                {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica' 
-                  ? (restaurant.cgm_member_code || 'CGM-ACTIVO') 
-                  : (restaurant.subscription_renews_at 
-                    ? new Date(restaurant.subscription_renews_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
-                    : 'Sin fecha registrada')}
-              </p>
-            </div>
+              <div>
+                <p className="text-xs text-slate-400 font-medium flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-orange-400" />
+                  {isCgm ? 'Código de Afiliado' : 'Próximo Vencimiento'}
+                </p>
+                <p className="text-base font-bold text-slate-200 mt-0.5">
+                  {isCgm
+                    ? restaurant.cgm_member_code || 'CGM-ACTIVO'
+                    : restaurant.subscription_renews_at
+                    ? new Date(restaurant.subscription_renews_at).toLocaleDateString('es-ES', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })
+                    : 'Sin fecha registrada'}
+                </p>
+              </div>
 
-            <div>
-              <p className="text-xs text-slate-400 font-medium">Estado de Membresía</p>
-              <p className="text-2xl font-black text-emerald-400 mt-0.5">
-                {restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica' 
-                  ? 'Permanente' 
-                  : (daysRemaining !== null ? (daysRemaining > 0 ? `${daysRemaining} días` : '0 días') : 'N/A')}
-              </p>
+              <div>
+                <p className="text-xs text-slate-400 font-medium">Estado de Membresía</p>
+                <p className="text-2xl font-black text-emerald-400 mt-0.5">
+                  {isCgm
+                    ? 'Permanente'
+                    : daysRemaining !== null
+                    ? daysRemaining > 0
+                      ? `${daysRemaining} días`
+                      : '0 días'
+                    : 'N/A'}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
       {/* ── If CGM Member: Institutional Notice. Else: Payment Info & Report Form ── */}
-      {restaurant && (restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica') ? (
+      {isCgm ? (
         <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-6 space-y-3 shadow-sm">
           <div className="flex items-center gap-2 text-amber-800 font-bold text-sm">
             <ShieldCheck className="w-5 h-5 text-amber-600" />
             <span>Afiliación Institucional Activa - Cámara Gastronómica de Mérida</span>
           </div>
           <p className="text-xs text-amber-900 leading-relaxed font-medium">
-            Tu comercio cuenta con el beneficio exclusivo de suscripción SaaS bonificada al 100% mediante el convenio institucional suscrito con la <strong>Cámara Gastronómica de Mérida</strong> (Código de Afiliado: <span className="font-mono font-bold text-slate-900">{restaurant.cgm_member_code || 'CGM-ACTIVO'}</span>).
+            Tu comercio cuenta con el beneficio exclusivo mediante el convenio institucional suscrito con la{' '}
+            <strong>Cámara Gastronómica de Mérida</strong> (Código de Afiliado:{' '}
+            <span className="font-mono font-bold text-slate-900">
+              {restaurant?.cgm_member_code || 'CGM-ACTIVO'}
+            </span>
+            ).
           </p>
           <p className="text-xs text-slate-500">
-            No necesitas reportar pagos móviles mensuales. Tu cuenta se mantiene activa de forma continua e ilimitada mientras pertenezcas a la Cámara Gastronómica.
+            No necesitas reportar pagos móviles mensuales. Tu cuenta se mantiene activa de forma continua.
           </p>
         </div>
       ) : (
@@ -228,7 +352,10 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                   <p className="text-gray-400 font-medium text-[10px]">BANCO</p>
                   <p className="font-bold text-gray-900">Banesco (0134)</p>
                 </div>
-                <button onClick={() => copyToClipboard('0134', 'banco')} className="text-gray-400 hover:text-orange-500">
+                <button
+                  onClick={() => copyToClipboard('0134', 'banco')}
+                  className="text-gray-400 hover:text-orange-500 cursor-pointer"
+                >
                   {copiedField === 'banco' ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
@@ -238,8 +365,15 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                   <p className="text-gray-400 font-medium text-[10px]">TELÉFONO</p>
                   <p className="font-bold text-gray-900">0414-1234567</p>
                 </div>
-                <button onClick={() => copyToClipboard('04141234567', 'telefono')} className="text-gray-400 hover:text-orange-500">
-                  {copiedField === 'telefono' ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                <button
+                  onClick={() => copyToClipboard('04141234567', 'telefono')}
+                  className="text-gray-400 hover:text-orange-500 cursor-pointer"
+                >
+                  {copiedField === 'telefono' ? (
+                    <Check className="w-4 h-4 text-green-500" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
                 </button>
               </div>
 
@@ -248,7 +382,10 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                   <p className="text-gray-400 font-medium text-[10px]">RIF</p>
                   <p className="font-bold text-gray-900">J-504938210</p>
                 </div>
-                <button onClick={() => copyToClipboard('J504938210', 'rif')} className="text-gray-400 hover:text-orange-500">
+                <button
+                  onClick={() => copyToClipboard('J504938210', 'rif')}
+                  className="text-gray-400 hover:text-orange-500 cursor-pointer"
+                >
                   {copiedField === 'rif' ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
@@ -265,7 +402,8 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
           {/* ── Form Section ────────────────────────────────────────────── */}
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-6">
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <Upload className="w-5 h-5 text-orange-500" /> Reportar Nuevo Pago
+              <Upload className="w-5 h-5 text-orange-500" />{' '}
+              {isCommission ? 'Reportar Liquidación de Comisiones' : 'Reportar Nuevo Pago'}
             </h2>
 
             {success && (
@@ -273,7 +411,11 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div>
                   <p className="font-bold">¡Pago registrado exitosamente!</p>
-                  <p className="text-xs text-emerald-700">Nuestro equipo administrativo lo verificará y tu suscripción se renovará automáticamente.</p>
+                  <p className="text-xs text-emerald-700">
+                    {isCommission
+                      ? 'Nuestro equipo verificará la transferencia y acreditará la liquidación en tu saldo.'
+                      : 'Nuestro equipo administrativo lo verificará y tu cuenta se actualizará automáticamente.'}
+                  </p>
                 </div>
               </div>
             )}
@@ -288,7 +430,7 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-slate-800 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm font-semibold"
-                  placeholder="19.00"
+                  placeholder={isCommission ? '0.00' : '19.00'}
                 />
               </div>
 
@@ -331,9 +473,13 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full flex justify-center items-center gap-2 px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-orange-500/20 active:scale-[0.98] disabled:opacity-70 text-sm"
+                  className="w-full flex justify-center items-center gap-2 px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-all shadow-lg shadow-orange-500/20 active:scale-[0.98] disabled:opacity-70 text-sm cursor-pointer"
                 >
-                  {loading ? 'Enviando Reporte...' : 'Enviar Reporte de Pago Móvil'}
+                  {loading
+                    ? 'Enviando Reporte...'
+                    : isCommission
+                    ? 'Enviar Reporte de Liquidación'
+                    : 'Enviar Reporte de Pago Móvil'}
                 </button>
               </div>
             </form>
@@ -345,7 +491,9 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden space-y-4">
         <div className="p-5 border-b border-gray-100 bg-slate-50/60">
           <h3 className="font-bold text-gray-900 text-base">Historial de Reportes de Pago</h3>
-          <p className="text-xs text-gray-500">Registro de todos los pagos móviles enviados por tu restaurante.</p>
+          <p className="text-xs text-gray-500">
+            Registro de todas las liquidaciones y pagos móviles enviados por tu comercio.
+          </p>
         </div>
 
         <div className="overflow-x-auto">
@@ -370,7 +518,11 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                 history.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="p-3.5 text-gray-600 font-medium">
-                      {new Date(item.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {new Date(item.created_at).toLocaleDateString('es-ES', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })}
                     </td>
                     <td className="p-3.5 font-extrabold text-gray-900">${item.amount.toFixed(2)}</td>
                     <td className="p-3.5 font-mono text-gray-700 font-bold">{item.reference_number}</td>
