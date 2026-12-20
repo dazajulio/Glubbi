@@ -417,7 +417,7 @@ export default function RegisterPage() {
                         <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Mensualidad</span>
                       </div>
                       <p className="text-[11px] text-slate-500 leading-tight">
-                        Abre tu tienda gratis hoy. Solo pagas una comisión del 7% por cada venta completada.
+                        Abre tu tienda gratis hoy. Solo pagas una comisión del 10% por cada venta completada.
                       </p>
                     </div>
                   </div>
@@ -723,10 +723,10 @@ export default function RegisterPage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="text-base font-black text-slate-900">Registro $0/mes</span>
-                    <span className="text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full">7% por Venta</span>
+                    <span className="text-[10px] font-extrabold uppercase bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 px-2 py-0.5 rounded-full">10% por Venta</span>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    Sin mensualidades fijas ni tarjeta para comenzar. Solo pagas una comisión del 7% por cada pedido concretado en tu tienda.
+                    Sin mensualidades fijas ni tarjeta para comenzar. Solo pagas una comisión del 10% por cada pedido concretado en tu tienda.
                   </p>
                 </div>
               </div>

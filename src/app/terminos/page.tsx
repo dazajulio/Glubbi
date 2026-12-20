@@ -65,7 +65,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-white tracking-tight">3. Registro, Modelo de Tarifas y Comisiones</h2>
             <p>
-              Para acceder al Servicio, el Usuario debe completar el formulario de registro comercial. Glubbi opera bajo un modelo de <strong>$0.00 USD de mensualidad fija</strong> y una <strong>comisión tecnológica del 7% por cada pedido confirmado</strong> (salvo convenios institucionales vigentes como la Cámara Gastronómica de Mérida o acuerdos específicos).
+              Para acceder al Servicio, el Usuario debe completar el formulario de registro comercial. Glubbi opera bajo un modelo de <strong>$0.00 USD de mensualidad fija</strong> y una <strong>comisión tecnológica del 10% por cada pedido confirmado</strong> (salvo convenios institucionales vigentes como la Cámara Gastronómica de Mérida o acuerdos específicos).
             </p>
             <p>
               Dado que los pagos de los comensales ingresan directamente a las cuentas configuradas por el Comercio, las comisiones generadas se acumulan en un saldo operativo con un límite inicial de <strong>$25.00 USD</strong>. Al alcanzar o acercarse a dicho cupo, el Comercio deberá reportar su liquidación desde el módulo de Facturación para continuar recibiendo pedidos sin interrupciones. No existe compromiso de permanencia ni contrato anual forzoso.

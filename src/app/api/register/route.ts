@@ -171,8 +171,8 @@ export async function POST(request: Request) {
         await resend.emails.send({
           from: 'Glubbi <onboarding@glubbi.app>',
           to: 'soporte@glubbi.app',
-          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
-          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 10%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 10% comisión por venta concretada</p>`
         });
 
         await resend.emails.send({
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
           html: `
             <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
               <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
-              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>10%</strong> por cada venta completada.</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>
@@ -237,7 +237,7 @@ export async function POST(request: Request) {
       brand_color_secondary: '#1A1A2E',
       is_active: true,
       billing_model: isCommissionModel ? 'commission' : 'subscription',
-      commission_rate: isCommissionModel ? 7.00 : 0.00,
+      commission_rate: isCommissionModel ? 10.00 : 0.00,
       subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : 'pago_movil'),
       subscription_status: 'active',
       subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
@@ -262,7 +262,7 @@ export async function POST(request: Request) {
       brand_color_secondary: '#1A1A2E',
       is_active: true,
       billing_model: isCommissionModel ? 'commission' : 'subscription',
-      commission_rate: isCommissionModel ? 7.00 : 0.00,
+      commission_rate: isCommissionModel ? 10.00 : 0.00,
       subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : 'pago_movil'),
       subscription_status: 'active',
       subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
@@ -313,8 +313,8 @@ export async function POST(request: Request) {
         await resend.emails.send({
           from: 'Glubbi <onboarding@glubbi.app>',
           to: 'soporte@glubbi.app',
-          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
-          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 10%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 10% comisión por venta concretada</p>`
         });
 
         await resend.emails.send({
@@ -324,7 +324,7 @@ export async function POST(request: Request) {
           html: `
             <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
               <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
-              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>10%</strong> por cada venta completada.</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>
@@ -452,8 +452,8 @@ export async function POST(request: Request) {
         await resend.emails.send({
           from: 'Glubbi <onboarding@glubbi.app>',
           to: 'soporte@glubbi.app',
-          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
-          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 10%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 10% comisión por venta concretada</p>`
         });
 
         await resend.emails.send({
@@ -463,7 +463,7 @@ export async function POST(request: Request) {
           html: `
             <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
               <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
-              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>10%</strong> por cada venta completada.</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>
@@ -570,8 +570,8 @@ export async function POST(request: Request) {
         await resend.emails.send({
           from: 'Glubbi <onboarding@glubbi.app>',
           to: 'soporte@glubbi.app',
-          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 7%) - ${restaurantName}`,
-          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 7% comisión por venta concretada</p>`
+          subject: `🎉 Nuevo Registro Gratis ($0/mes · Comisión 10%) - ${restaurantName}`,
+          html: `<p><strong>Local:</strong> ${restaurantName}</p><p><strong>Cliente:</strong> ${contactName}</p><p><strong>Email:</strong> ${email}</p><p><strong>Teléfono:</strong> ${phone}</p><p><strong>Modalidad:</strong> $0/mes + 10% comisión por venta concretada</p>`
         });
 
         await resend.emails.send({
@@ -581,7 +581,7 @@ export async function POST(request: Request) {
           html: `
             <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; line-height: 1.6;">
               <h2 style="color: #FF6B00;">¡Hola ${contactName}!</h2>
-              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>7%</strong> por cada venta completada.</p>
+              <p>Bienvenido al ecosistema Glubbi. Tu comercio <strong>${restaurantName}</strong> ha sido activado con éxito bajo nuestro plan <strong>$0/mes (sin mensualidades fijas)</strong>: solo pagas una comisión del <strong>10%</strong> por cada venta completada.</p>
               <p style="text-align: center; margin: 30px 0;">
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>

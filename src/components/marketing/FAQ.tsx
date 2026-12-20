@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: '¿Cómo funciona el cobro de $0/mes y comisión por venta?',
-    a: 'No pagas ninguna mensualidad fija para activar tu tienda. Tus clientes pagan directo a tus cuentas (Pago Móvil, Zelle, efectivo o tarjeta) y Glubbi registra una comisión del 7% sobre cada pedido confirmado, con un cupo operativo inicial de $25 que liquidas fácilmente desde tu panel.',
+    a: 'No pagas ninguna mensualidad fija para activar tu tienda. Tus clientes pagan directo a tus cuentas (Pago Móvil, Zelle, efectivo o tarjeta) y Glubbi registra una comisión del 10% sobre cada pedido confirmado, con un cupo operativo inicial de $25 que liquidas fácilmente desde tu panel.',
   },
   {
     q: '¿Puedo tener varias sucursales con el mismo panel?',

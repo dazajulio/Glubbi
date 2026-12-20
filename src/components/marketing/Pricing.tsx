@@ -4,7 +4,7 @@ import Link from 'next/link';
 const PLAN = {
   name: 'Modelo Comisión Pura',
   price: '0',
-  commissionLabel: '7% por cada pedido confirmado',
+  commissionLabel: '10% por cada pedido confirmado',
   tagline: 'Todo el poder operativo de Glubbi sin mensualidades ni barreras de entrada.',
   features: [
     'Menú Digital + Códigos QR/NFC ilimitados',

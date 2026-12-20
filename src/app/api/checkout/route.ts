@@ -37,7 +37,7 @@ export async function POST(request: Request) {
               { status: 403 }
             );
           }
-          commissionRate = Number(restData.commission_rate ?? 7);
+          commissionRate = Number(restData.commission_rate ?? 10);
           commissionAmount = Number(((Number(total || 0) * commissionRate) / 100).toFixed(2));
         }
       }

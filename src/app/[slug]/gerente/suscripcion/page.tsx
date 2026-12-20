@@ -142,7 +142,7 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
       restaurant.billing_model !== 'fixed'
   );
 
-  const commissionRate = Number(restaurant?.commission_rate ?? 7);
+  const commissionRate = Number(restaurant?.commission_rate ?? 10);
   const commissionDebt = Number(restaurant?.commission_debt ?? 0);
   const maxDebtLimit = Number(restaurant?.max_debt_limit ?? 25);
   const debtRatio = maxDebtLimit > 0 ? Math.min(100, Math.round((commissionDebt / maxDebtLimit) * 100)) : 0;

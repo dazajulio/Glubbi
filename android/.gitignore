@@ -8,6 +8,7 @@
 *.jks
 *.keystore
 *.pem
+signing-key-info*.txt
 
 # Files for the ART/Dalvik VM
 *.dex

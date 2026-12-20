@@ -45,8 +45,7 @@ export default function BillingPage() {
   }
 
   const activeRestaurants = restaurants.filter(r => r.is_active);
-  const totalSales = activeRestaurants.length * 19;
-  const totalCommission = totalSales * 0.04;
+  const totalCommissionDebt = activeRestaurants.reduce((sum, r: any) => sum + Number(r.commission_debt || 0), 0);
   const invoiceCount = restaurants.length;
 
   return (
@@ -57,7 +56,7 @@ export default function BillingPage() {
         <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
           Estado de Cuenta & Facturación SaaS
         </h2>
-        <p className="text-xs text-gray-400">Monitoreo de ingresos de suscripciones y transacciones de Lemon Squeezy</p>
+        <p className="text-xs text-gray-400">Monitoreo de liquidaciones del 10% por pedido, convenios y transacciones de pasarela</p>
       </div>
 
       {/* Active Gateway Banner */}
@@ -68,7 +67,7 @@ export default function BillingPage() {
             <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider block">Integración Activa: Lemon Squeezy (Modo Real)</span>
           </div>
           <p className="text-sm font-semibold text-slate-800">
-            Cobro automático de suscripciones B2B ($19.00/mes) habilitado y conectado a producción.
+            Modelo Comisión Pura ($0/mes + 10% por pedido) activo en producción y compatible con pasarela Lemon Squeezy.
           </p>
           <p className="text-xs text-slate-500">
             Los eventos de pago, renovaciones y bajas son recibidos en tiempo real vía Webhooks de Lemon Squeezy y sincronizados con la base de datos de Glubbi.
@@ -84,8 +83,8 @@ export default function BillingPage() {
         
         {/* KPI 1 */}
         <div className="bg-white shadow-md border border-gray-200 rounded-3xl p-6 space-y-2">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Ventas Netas (Mes)</span>
-          <p className="text-2xl font-black text-gray-900">${totalSales.toFixed(2)} USD</p>
+          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Saldo Comisiones por Liquidar</span>
+          <p className="text-2xl font-black text-gray-900">${totalCommissionDebt.toFixed(2)} USD</p>
           <span className="text-[10px] text-green-600 font-bold flex items-center gap-1">
             <CheckCircle className="w-3.5 h-3.5" /> {activeRestaurants.length} Restaurantes activos
           </span>
@@ -95,14 +94,14 @@ export default function BillingPage() {
         <div className="bg-white shadow-md border border-gray-200 rounded-3xl p-6 space-y-2">
           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Transacciones Procesadas</span>
           <p className="text-2xl font-black text-gray-900">{invoiceCount} Facturas</p>
-          <span className="text-[10px] text-gray-500 font-mono block">Ticket recurrente: $19.00/mes</span>
+          <span className="text-[10px] text-gray-500 font-mono block">Modelo: $0/mes + 10% por pedido</span>
         </div>
 
         {/* KPI 3 */}
         <div className="bg-white shadow-md border border-gray-200 rounded-3xl p-6 space-y-2">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Comisión de Pasarela (Est.)</span>
-          <p className="text-2xl font-black text-gray-600">${totalCommission.toFixed(2)} USD</p>
-          <span className="text-[10px] text-gray-500 block">Basado en el fee de 4.0% de pasarela MoR</span>
+          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Tasa Plataforma Estándar</span>
+          <p className="text-2xl font-black text-emerald-600">10% / pedido</p>
+          <span className="text-[10px] text-gray-500 block">Cupo operativo inicial: $25.00 USD</span>
         </div>
 
       </div>

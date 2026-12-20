@@ -75,7 +75,7 @@ export default function ReportesPage() {
   const [restaurantName, setRestaurantName] = useState<string>('Mi Comercio');
   const [billing, setBilling] = useState<BillingSummary>({
     isCommissionModel: false,
-    commissionRate: 7,
+    commissionRate: 10,
     commissionDebt: 0,
     maxDebtLimit: 25,
   });
@@ -119,7 +119,7 @@ export default function ReportesPage() {
 
       setBilling({
         isCommissionModel: isCommission,
-        commissionRate: Number(r.commission_rate ?? 7),
+        commissionRate: Number(r.commission_rate ?? 10),
         commissionDebt: Number(r.commission_debt ?? 0),
         maxDebtLimit: Number(r.max_debt_limit ?? 25),
       });
