@@ -66,7 +66,7 @@ export default function AcuerdoDeUso() {
             <div className="pl-10 space-y-3">
               <p><strong>4.1. Conflictos con Consumidores:</strong> Glubbi actúa exclusivamente como un conducto tecnológico. El Cliente es <strong>100% responsable legal y moralmente</strong> ante sus comensales por la calidad de alimentos, intoxicaciones, demoras de delivery, y disputas de cobros.</p>
               <p><strong>4.2. Exoneración:</strong> El Cliente exime expresamente a Glubbi y sus filiales de cualquier demanda, multa o reclamo iniciado por un consumidor final o entidad gubernamental.</p>
-              <p><strong>4.3. Límite Económico:</strong> En caso de responsabilidad legal demostrable por fallas del sistema, la responsabilidad máxima de Glubbi se limitará al monto equivalente a las comisiones efectivamente liquidadas por El Cliente durante los últimos treinta (30) días.</p>
+              <p><strong>4.3. Límite Económico:</strong> En caso de responsabilidad legal demostrable por fallas del sistema, la responsabilidad máxima de Glubbi se limitará al monto equivalente a las comisiones liquidadas o la mensualidad del Plan Pro efectivamente pagada por El Cliente durante los últimos treinta (30) días.</p>
             </div>
           </section>
 

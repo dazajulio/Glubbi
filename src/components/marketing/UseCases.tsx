@@ -33,7 +33,7 @@ export function UseCases() {
             </div>
             <h3 className="text-slate-900 font-bold text-xl mb-3">Restaurantes &amp; Gastronomía</h3>
             <p className="text-slate-600 text-sm leading-relaxed mb-4">
-              Fast Food, Casual Dining, Dark Kitchens y Alta Cocina. Menú QR interactivo, KDS en directo y pedidos de delivery sin comisiones.
+              Fast Food, Casual Dining, Dark Kitchens y Alta Cocina. Menú QR interactivo, KDS en directo y pedidos de delivery directo con tu propia marca.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">KDS Tiempo Real</span>

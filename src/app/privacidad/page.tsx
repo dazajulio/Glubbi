@@ -80,7 +80,7 @@ export default function PrivacyPage() {
               <li>Procesar, enrutar y mostrar en tiempo real los pedidos de comida en el Kitchen Display System (KDS) de la cocina.</li>
               <li>Habilitar el canal de comunicación del restaurante con su cliente final para coordinar despachos o informar estados del pedido.</li>
               <li>Permitir el funcionamiento del Agente de Crecimiento IA para el análisis automático de recurrencia de visitas y ticket promedio.</li>
-              <li>Enviar recibos de pago digitales y facturas por la suscripción mensual de Glubbi a la cuenta del gerente.</li>
+              <li>Enviar recibos de pago digitales, estados de cuenta de liquidaciones y facturas del Plan Pro de Glubbi a la cuenta del gerente.</li>
             </ul>
           </section>
 
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
               Glubbi <strong>no vende, comercializa ni alquila</strong> información personal de restaurantes ni de comensales a terceras empresas. Los datos recopilados solo se comparten con proveedores de infraestructura esenciales para la operatividad del SaaS:
             </p>
             <ul className="list-disc pl-5 space-y-2 text-zinc-400">
-              <li><strong>Pasarelas de Pago</strong>: Los cobros de la suscripción mensual del Servicio son procesados a través de Lemon Squeezy, quien actúa como nuestro Comerciante Registrado (Merchant of Record). Lemon Squeezy gestiona toda la información de facturación y tarjetas de crédito de manera encriptada bajo estrictos estándares internacionales PCI-DSS. Glubbi nunca procesa, visualiza ni almacena números de tarjetas de crédito o débito en sus servidores.</li>
+              <li><strong>Pasarelas de Pago</strong>: Los cobros de suscripciones del Plan Pro del Servicio son procesados a través de Lemon Squeezy, quien actúa como nuestro Comerciante Registrado (Merchant of Record). Lemon Squeezy gestiona toda la información de facturación y tarjetas de crédito de manera encriptada bajo estrictos estándares internacionales PCI-DSS. Glubbi nunca procesa, visualiza ni almacena números de tarjetas de crédito o débito en sus servidores.</li>
               <li><strong>Servidores de Correo (Resend)</strong>: Para el despacho automatizado de correos de confirmación y notificaciones del sistema.</li>
             </ul>
           </section>

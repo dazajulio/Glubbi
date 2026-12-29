@@ -751,7 +751,7 @@ export default function RegisterPage() {
                     Accede al Ecosistema Completo de Crecimiento
                   </h2>
                   <p className="text-sm text-slate-500 mt-2">
-                    Con tu suscripción mensual, tu negocio se impulsa con herramientas avanzadas sin comisiones ocultas.
+                    Activa tu negocio en minutos con nuestro Modelo Híbrido: empieza en $0/mes o blinda tus ventas directas con el Plan Pro.
                   </p>
                 </div>
 
