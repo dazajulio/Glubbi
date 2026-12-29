@@ -67,7 +67,17 @@ export default function RegisterPage() {
   const [bcvRate, setBcvRate] = useState<number>(0);
 
   // Plan & Billing Cycle State
+  const [selectedPlan, setSelectedPlan] = useState<'commission' | 'hybrid_pro'>('commission');
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('plan') === 'pro') {
+        setSelectedPlan('hybrid_pro');
+      }
+    }
+  }, []);
 
   // Referral Source & Team Code State
   const [referralSource, setReferralSource] = useState<string>('Google');
@@ -101,7 +111,7 @@ export default function RegisterPage() {
   const [couponError, setCouponError] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
 
-  const baseUsdPrice = billingCycle === 'annual' ? 190 : 19;
+  const baseUsdPrice = billingCycle === 'annual' ? 490 : 49;
   const finalUsdPrice = appliedCoupon
     ? Number((baseUsdPrice * (1 - appliedCoupon.discount_percentage / 100)).toFixed(2))
     : baseUsdPrice;
@@ -212,6 +222,12 @@ export default function RegisterPage() {
       return;
     }
 
+    if (selectedPlan === 'hybrid_pro') {
+      setStep('payment_selection');
+      window.scrollTo(0, 0);
+      return;
+    }
+
     setIsLoading(true);
     try {
       const response = await fetch('/api/register', {
@@ -257,7 +273,8 @@ export default function RegisterPage() {
           billingCycle,
           referral_source: referralSource,
           team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
-          plan_type: 'standard',
+          plan_type: 'hybrid_pro',
+          registrationMode: 'hybrid_pro',
           is_cgm_member: false
         }),
       });
@@ -317,7 +334,8 @@ export default function RegisterPage() {
           billingCycle,
           referral_source: referralSource,
           team_code: referralSource === 'Miembro del equipo Glubbi' ? teamMemberCode : '',
-          plan_type: 'standard',
+          plan_type: 'hybrid_pro',
+          registrationMode: 'hybrid_pro',
           is_cgm_member: false
         }),
       });
@@ -408,23 +426,60 @@ export default function RegisterPage() {
                   </span>
                 </div>
 
-                <div className="p-4 rounded-xl text-left border bg-white border-orange-500 ring-2 ring-orange-500/20 shadow-md flex items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <span className="text-2xl shrink-0 mt-0.5">🚀</span>
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-black text-slate-900">Plan Socio Glubbi</span>
-                        <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Mensualidad</span>
+                <div className="grid grid-cols-1 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan('commission')}
+                    className={`p-4 rounded-xl text-left border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                      selectedPlan === 'commission'
+                        ? 'bg-white border-orange-500 ring-2 ring-orange-500/20 shadow-md'
+                        : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl shrink-0 mt-0.5">🚀</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-slate-900">Plan Socio Inicial</span>
+                          <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Mensualidad</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 leading-tight">
+                          Abre tu tienda gratis hoy. Solo 10% por venta (base sin delivery).
+                        </p>
                       </div>
-                      <p className="text-[11px] text-slate-500 leading-tight">
-                        Abre tu tienda gratis hoy. Solo pagas una comisión del 10% por cada venta completada.
-                      </p>
                     </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-lg font-black text-emerald-600">$0</span>
-                    <span className="text-[10px] text-slate-400 font-semibold block">/mes</span>
-                  </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-lg font-black text-emerald-600">$0</span>
+                      <span className="text-[10px] text-slate-400 font-semibold block">/mes</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan('hybrid_pro')}
+                    className={`p-4 rounded-xl text-left border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                      selectedPlan === 'hybrid_pro'
+                        ? 'bg-white border-orange-500 ring-2 ring-orange-500/20 shadow-md'
+                        : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-2xl shrink-0 mt-0.5">🏢</span>
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-slate-900">Plan Pro / Corporativo</span>
+                          <span className="text-[9px] font-black uppercase bg-orange-500/10 text-orange-600 px-1.5 py-0.5 rounded">0% Enlace Propio</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 leading-tight">
+                          0% en tu enlace directo y QR en mesa. 10% solo en pedidos nuevos desde la App Glubbi.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-lg font-black text-slate-900">$49</span>
+                      <span className="text-[10px] text-slate-400 font-semibold block">/mes</span>
+                    </div>
+                  </button>
                 </div>
               </div>
 
@@ -675,6 +730,8 @@ export default function RegisterPage() {
                 >
                   {isLoading ? (
                     <><Loader2 className="w-5 h-5 animate-spin" /> Activando tu tienda...</>
+                  ) : selectedPlan === 'hybrid_pro' ? (
+                    <>Continuar al Pago del Plan Pro ($49/mes) <ChevronRight className="w-5 h-5" /></>
                   ) : (
                     <>Crear Mi Tienda Gratis ($0/mes) <ChevronRight className="w-5 h-5" /></>
                   )}
@@ -750,7 +807,7 @@ export default function RegisterPage() {
                   <p className="text-slate-500 text-sm">Selecciona tu método de pago preferido. Acceso inmediato a Glubbi.</p>
                 </div>
 
-                {/* Billing Cycle Selector: Mensual ($19/mes) vs Anual ($190/año) */}
+                {/* Billing Cycle Selector: Mensual ($49/mes) vs Anual ($490/año) */}
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     type="button"
@@ -766,7 +823,7 @@ export default function RegisterPage() {
                       {billingCycle === 'monthly' && <CheckCircle2 className="w-4 h-4 text-orange-500" />}
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-black text-slate-900">$19</span>
+                      <span className="text-2xl font-black text-slate-900">$49</span>
                       <span className="text-xs text-slate-500 font-semibold">/ mes</span>
                     </div>
                     <p className="text-[11px] text-slate-500 mt-1">Facturación cada 30 días</p>
@@ -789,22 +846,22 @@ export default function RegisterPage() {
                       {billingCycle === 'annual' && <CheckCircle2 className="w-4 h-4 text-orange-500" />}
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-black text-slate-900">$190</span>
+                      <span className="text-2xl font-black text-slate-900">$490</span>
                       <span className="text-xs text-slate-500 font-semibold">/ año</span>
                     </div>
-                    <p className="text-[11px] text-emerald-700 font-bold mt-1">Ahorras $38 USD al año</p>
+                    <p className="text-[11px] text-emerald-700 font-bold mt-1">Ahorras $98 USD al año</p>
                   </button>
                 </div>
 
                 {/* Subscription Summary Badge */}
                 <div className="bg-gradient-to-r from-orange-50/70 via-white to-purple-50/60 p-5 rounded-2xl border border-orange-200/80 flex items-center justify-between shadow-sm">
                   <div>
-                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Plan Pro Único</span>
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Plan Pro / Corporativo</span>
                     <span className="text-lg font-black text-slate-900 block">
                       {billingCycle === 'annual' ? 'Suscripción Anual (2 Meses Gratis)' : 'Suscripción Mensual'}
                     </span>
                     <span className="text-[11px] text-emerald-600 font-bold block mt-0.5">
-                      ✓ Todo el poder operativo de Glubbi ilimitado
+                      ✓ 0% enlace directo y QR · 10% solo tráfico App Glubbi
                     </span>
                   </div>
                   <div className="text-right">

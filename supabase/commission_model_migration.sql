@@ -16,6 +16,8 @@ ALTER TABLE public.restaurants
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS platform_commission_rate NUMERIC(5,2) NOT NULL DEFAULT 0.00,
   ADD COLUMN IF NOT EXISTS platform_commission_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN IF NOT EXISTS delivery_fee_amount NUMERIC(12,2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN IF NOT EXISTS order_source TEXT NOT NULL DEFAULT 'direct',
   ADD COLUMN IF NOT EXISTS commission_settled BOOLEAN NOT NULL DEFAULT false;
 
 -- 3. Libro contable de comisiones y recargas (wallet_transactions)
@@ -55,7 +57,7 @@ BEGIN
   END IF;
 END $$;
 
--- 4. Trigger BEFORE INSERT en orders: calcula automáticamente la comisión de Glubbi
+-- 4. Trigger BEFORE INSERT en orders: calcula automáticamente la comisión de Glubbi (sin delivery)
 CREATE OR REPLACE FUNCTION public.calculate_order_commission_before_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -64,15 +66,26 @@ AS $$
 DECLARE
   v_billing_model TEXT;
   v_commission_rate NUMERIC(5,2);
+  v_commission_base NUMERIC(12,2);
+  v_is_glubbi_channel BOOLEAN;
 BEGIN
   SELECT billing_model, commission_rate
     INTO v_billing_model, v_commission_rate
   FROM public.restaurants
   WHERE id = NEW.restaurant_id;
 
-  IF COALESCE(v_billing_model, 'commission') = 'commission' AND COALESCE(v_commission_rate, 0) > 0 THEN
+  v_commission_base := GREATEST(0, COALESCE(NEW.total_amount, 0) - COALESCE(NEW.delivery_fee_amount, 0));
+  v_is_glubbi_channel := (
+    COALESCE(NEW.order_source, 'direct') = 'glubbi'
+    OR COALESCE(NEW.notes, '') ILIKE '%[Canal: App Glubbi]%'
+  );
+
+  IF (
+    COALESCE(v_billing_model, 'commission') = 'commission'
+    OR (v_billing_model = 'hybrid_pro' AND v_is_glubbi_channel)
+  ) AND COALESCE(v_commission_rate, 0) > 0 THEN
     NEW.platform_commission_rate := v_commission_rate;
-    NEW.platform_commission_amount := ROUND((COALESCE(NEW.total_amount, 0) * v_commission_rate / 100.0), 2);
+    NEW.platform_commission_amount := ROUND((v_commission_base * v_commission_rate / 100.0), 2);
   ELSE
     NEW.platform_commission_rate := 0.00;
     NEW.platform_commission_amount := 0.00;

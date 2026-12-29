@@ -13,8 +13,8 @@ const FAQS = [
     a: 'La mayoría de los restaurantes están operando su menú digital y KDS en menos de 48 horas. Nuestro equipo de onboarding carga tu menú inicial por ti.',
   },
   {
-    q: '¿Cómo funciona el cobro de $0/mes y comisión por venta?',
-    a: 'No pagas ninguna mensualidad fija para activar tu tienda. Tus clientes pagan directo a tus cuentas (Pago Móvil, Zelle, efectivo o tarjeta) y Glubbi registra una comisión del 10% sobre cada pedido confirmado, con un cupo operativo inicial de $25 que liquidas fácilmente desde tu panel.',
+    q: '¿Cómo funciona el Modelo Híbrido ($0/mes o Plan Pro $49/mes)?',
+    a: 'Puedes elegir el Plan Socio Inicial ($0/mes y 10% solo sobre el subtotal de productos, sin contar el costo de delivery, con un cupo operativo inicial de $25). Si ya tienes alto volumen o eres distribuidora, el Plan Pro ($49/mes o $490/año) te da 0% de comisión en tu enlace directo y QR en mesa, aplicando 10% únicamente cuando un cliente nuevo llega desde la App Glubbi.',
   },
   {
     q: '¿Puedo tener varias sucursales con el mismo panel?',

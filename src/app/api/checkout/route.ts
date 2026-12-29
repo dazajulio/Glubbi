@@ -6,10 +6,11 @@ import { GLUBBI_ID } from '@/lib/supabase/client';
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { items, restaurantId, tableId, customer, paymentMethod, total } = body;
+    const { items, restaurantId, tableId, customer, paymentMethod, total, deliveryFee = 0, fromGlubbi = false } = body;
 
     const supabaseAdmin = createAdminClient();
     const targetRestaurantId = restaurantId || GLUBBI_ID;
+    const commissionBase = Math.max(0, Number(total || 0) - Number(deliveryFee || 0));
 
     // 0. Check restaurant billing model & commission debt limit (safe if columns not yet migrated)
     let commissionRate = 0;
@@ -28,7 +29,11 @@ export async function POST(request: Request) {
             { status: 403 }
           );
         }
-        if (restData.billing_model === 'commission') {
+        const model = restData.billing_model || 'commission';
+        const appliesCommission =
+          model === 'commission' || (model === 'hybrid_pro' && Boolean(fromGlubbi));
+
+        if (appliesCommission) {
           const debt = Number(restData.commission_debt || 0);
           const limit = Number(restData.max_debt_limit ?? 25);
           if (limit > 0 && debt >= limit) {
@@ -38,7 +43,7 @@ export async function POST(request: Request) {
             );
           }
           commissionRate = Number(restData.commission_rate ?? 10);
-          commissionAmount = Number(((Number(total || 0) * commissionRate) / 100).toFixed(2));
+          commissionAmount = Number(((commissionBase * commissionRate) / 100).toFixed(2));
         }
       }
     } catch (_) {

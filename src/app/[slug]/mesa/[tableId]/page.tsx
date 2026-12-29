@@ -19,7 +19,7 @@ import { t } from '@/lib/i18n';
 import { formatPrice, isRestaurantOpen, getNextOpeningInfo, type OpeningInfo } from '@/lib/utils';
 import { findMatchingDeliveryZone } from '@/lib/delivery-zones';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 type FlowStep = 'browse' | 'order_type' | 'customer' | 'upsell' | 'checkout' | 'success' | 'order_status';
 
@@ -29,6 +29,8 @@ interface KioskPageProps {
 
 export default function KioskPage({ params }: KioskPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isFromGlubbiApp = searchParams?.get('glubbi') === 'true';
   const { slug, tableId } = use(params);
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<ProductWithModifiers[]>([]);
@@ -660,8 +662,14 @@ export default function KioskPage({ params }: KioskPageProps) {
       notesPrefix = notesPrefix ? `${notesPrefix} | ${verificationNotes}` : verificationNotes;
     }
     
-    // Add custom payment method name to notes so KDS/Gerente can see it
+    // Add custom payment method, channel & delivery fee tags so KDS/Reportes can audit cleanly
     notesPrefix = notesPrefix ? `${notesPrefix} | [Pago vía: ${method.title || method.id}]` : `[Pago vía: ${method.title || method.id}]`;
+    if (isFromGlubbiApp) {
+      notesPrefix = `${notesPrefix} | [Canal: App Glubbi]`;
+    }
+    if (finalDeliveryCost > 0) {
+      notesPrefix = `${notesPrefix} | [Delivery: $${finalDeliveryCost.toFixed(2)}]`;
+    }
 
     // Ensure customer_id is a valid UUID in public.customers or null to satisfy FK constraint 23503
     let validCustomerId: string | null = null;

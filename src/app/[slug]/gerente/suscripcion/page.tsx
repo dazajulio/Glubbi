@@ -70,16 +70,23 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
       const isCgmMember = Boolean(
         r.is_cgm_member || r.subscription_type === 'camara_gastronomica'
       );
+      const isHybridPro =
+        !isCgmMember &&
+        (r.billing_model === 'hybrid_pro' || r.subscription_type === 'hybrid_pro');
       const isCommission =
         !isCgmMember &&
+        !isHybridPro &&
         r.billing_model !== 'subscription' &&
         r.billing_model !== 'fixed';
 
       if (isCommission) {
         const debt = Number(r.commission_debt ?? 0);
         setAmount(debt > 0 ? debt.toFixed(2) : '0.00');
+      } else if (isHybridPro) {
+        const debt = Number(r.commission_debt ?? 0);
+        setAmount(debt > 0 ? debt.toFixed(2) : '49.00');
       } else {
-        setAmount('19.00');
+        setAmount('49.00');
       }
 
       const { data: payData } = await supabase
@@ -135,9 +142,15 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
   const isCgm = Boolean(
     restaurant && (restaurant.is_cgm_member || restaurant.subscription_type === 'camara_gastronomica')
   );
+  const isHybridPro = Boolean(
+    restaurant &&
+      !isCgm &&
+      (restaurant.billing_model === 'hybrid_pro' || restaurant.subscription_type === 'hybrid_pro')
+  );
   const isCommission = Boolean(
     restaurant &&
       !isCgm &&
+      !isHybridPro &&
       restaurant.billing_model !== 'subscription' &&
       restaurant.billing_model !== 'fixed'
   );
@@ -205,8 +218,10 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
               <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1">
                 {isCgm
                   ? '🏛️ Convenio Institucional Cámara Gastronómica'
+                  : isHybridPro
+                  ? `🏢 Plan Pro / Corporativo ($49/mes · 0% enlace directo · ${commissionRate}% App Glubbi)`
                   : isCommission
-                  ? `⚡ Modelo Comisión Pura ($0/mes · ${commissionRate}% por pedido)`
+                  ? `⚡ Plan Socio Inicial ($0/mes · ${commissionRate}% sin delivery)`
                   : 'Plan Mensual Comercio'}
               </span>
               <h2 className="text-xl font-extrabold">{restaurant.name}</h2>
@@ -279,7 +294,7 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                     </>
                   ) : (
                     <>
-                      $19.00 <span className="text-xs text-slate-400 font-normal">/ mes</span>
+                      $49.00 <span className="text-xs text-slate-400 font-normal">/ mes</span>
                     </>
                   )}
                 </p>
@@ -432,7 +447,7 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-slate-800 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none text-sm font-semibold"
-                  placeholder={isCommission ? '0.00' : '19.00'}
+                  placeholder={isCommission ? '0.00' : '49.00'}
                 />
               </div>
 

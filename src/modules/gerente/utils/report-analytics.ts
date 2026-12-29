@@ -23,6 +23,8 @@ export interface ReportOrder {
   id: string;
   order_number?: number | null;
   total_amount: number;
+  delivery_fee_amount?: number | null;
+  order_source?: string | null;
   status: string;
   payment_method?: string | null;
   payment_status?: string | null;
@@ -36,6 +38,7 @@ export interface ReportOrder {
 }
 
 export interface BillingSummary {
+  billingModel?: 'commission' | 'hybrid_pro' | 'subscription';
   isCommissionModel: boolean;
   commissionRate: number;
   commissionDebt: number;
@@ -100,6 +103,28 @@ const COMPLETED_STATUSES = new Set(['delivered', 'ready', 'completed']);
 export function isCompletedOrder(order: ReportOrder): boolean {
   if (order.status === 'cancelled') return false;
   return COMPLETED_STATUSES.has(order.status) || order.payment_status === 'paid';
+}
+
+export function isGlubbiAppOrder(order: ReportOrder): boolean {
+  return order.order_source === 'glubbi' || (order.notes || '').includes('[Canal: App Glubbi]');
+}
+
+export function getOrderCommissionBase(order: ReportOrder): number {
+  const total = Number(order.total_amount) || 0;
+  let delivery = Number(order.delivery_fee_amount) || 0;
+  if (delivery <= 0 && order.notes) {
+    const match = order.notes.match(/\[Delivery:\s*\$?([\d.]+)\]/i);
+    if (match) delivery = parseFloat(match[1]) || 0;
+  }
+  return Math.max(0, total - delivery);
+}
+
+export function getOrderCommission(order: ReportOrder, billing: BillingSummary): number {
+  const model = billing.billingModel || (billing.isCommissionModel ? 'commission' : 'subscription');
+  if (model === 'subscription') return 0;
+  if (model === 'hybrid_pro' && !isGlubbiAppOrder(order)) return 0;
+  const base = getOrderCommissionBase(order);
+  return Number(((base * billing.commissionRate) / 100).toFixed(2));
 }
 
 export function getDateRangeBounds(
@@ -200,8 +225,9 @@ export function computeReportMetrics(
   const pending = currentOrders.filter((o) => !isCompletedOrder(o) && o.status !== 'cancelled');
 
   const grossSales = completed.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-  const rate = billing.isCommissionModel ? billing.commissionRate : 0;
-  const commissionTotal = Number(((grossSales * rate) / 100).toFixed(2));
+  const commissionTotal = Number(
+    completed.reduce((sum, o) => sum + getOrderCommission(o, billing), 0).toFixed(2)
+  );
   const netRevenue = Number((grossSales - commissionTotal).toFixed(2));
 
   const prevCompleted = previousOrders.filter(isCompletedOrder);
@@ -260,7 +286,7 @@ export function computeReportMetrics(
     };
     existingPoint.sales += amount;
     existingPoint.orders += 1;
-    existingPoint.commission += Number(((amount * rate) / 100).toFixed(2));
+    existingPoint.commission += getOrderCommission(order, billing);
     seriesMap.set(bucketKey, existingPoint);
 
     for (const item of order.order_items || []) {
@@ -363,8 +389,10 @@ export function buildClosingWhatsappText(
     ``,
     `*Resumen Financiero*`,
     `• Ventas Brutas: $${metrics.grossSales.toFixed(2)}`,
-    billing.isCommissionModel
-      ? `• Comisión Glubbi (${billing.commissionRate}%): -$${metrics.commissionTotal.toFixed(2)}`
+    billing.billingModel === 'hybrid_pro'
+      ? `• Comisión App Glubbi (${billing.commissionRate}% sin delivery): -$${metrics.commissionTotal.toFixed(2)}`
+      : billing.isCommissionModel
+      ? `• Comisión Glubbi (${billing.commissionRate}% sin delivery): -$${metrics.commissionTotal.toFixed(2)}`
       : `• Comisión Glubbi: $0.00 (Plan Activo)`,
     `• *Neto Comercio: $${metrics.netRevenue.toFixed(2)}*`,
     `• Pedidos completados: ${metrics.completedCount} (Ticket prom: $${metrics.averageTicket.toFixed(2)})`,

@@ -36,6 +36,7 @@ import {
   normalizePaymentMethod,
   normalizeChannel,
   isCompletedOrder,
+  getOrderCommission,
   buildClosingWhatsappText,
 } from '@/modules/gerente/utils/report-analytics';
 
@@ -112,13 +113,18 @@ export default function ReportesPage() {
       const isCgmMember = Boolean(
         r.is_cgm_member || r.subscription_type === 'camara_gastronomica'
       );
+      const isHybridPro =
+        !isCgmMember &&
+        (r.billing_model === 'hybrid_pro' || r.subscription_type === 'hybrid_pro');
       const isCommission =
         !isCgmMember &&
+        !isHybridPro &&
         r.billing_model !== 'subscription' &&
         r.billing_model !== 'fixed';
 
       setBilling({
-        isCommissionModel: isCommission,
+        billingModel: isHybridPro ? 'hybrid_pro' : (isCommission ? 'commission' : 'subscription'),
+        isCommissionModel: isCommission || isHybridPro,
         commissionRate: Number(r.commission_rate ?? 10),
         commissionDebt: Number(r.commission_debt ?? 0),
         maxDebtLimit: Number(r.max_debt_limit ?? 25),
@@ -245,7 +251,7 @@ export default function ReportesPage() {
     const rows = completed.map((o) => {
       const d = new Date(o.created_at);
       const total = Number(o.total_amount) || 0;
-      const comm = Number(((total * rate) / 100).toFixed(2));
+      const comm = getOrderCommission(o, billing);
       const net = Number((total - comm).toFixed(2));
       const channel = normalizeChannel(o).label;
       const pay = normalizePaymentMethod(o.payment_method).label;
@@ -394,7 +400,9 @@ export default function ReportesPage() {
               <>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-extrabold text-slate-900 text-sm md:text-base">
-                    Modelo Comisión Pura ($0/mes · {billing.commissionRate}% por pedido)
+                    {billing.billingModel === 'hybrid_pro'
+                      ? `Plan Pro / Corporativo ($49/mes · 0% enlace directo · ${billing.commissionRate}% App Glubbi)`
+                      : `Plan Socio Inicial ($0/mes · ${billing.commissionRate}% por pedido sin delivery)`}
                   </h2>
                   {debtRatio >= 80 && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
