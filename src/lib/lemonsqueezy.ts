@@ -4,7 +4,9 @@
 
 import crypto from 'crypto';
 
-const CHECKOUT_BASE_URL = process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ?? '';
+const CHECKOUT_BASE_URL =
+  process.env.NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL ??
+  'https://glubbi.lemonsqueezy.com/checkout/buy/4957d70c-2a18-4c13-b909-d4a5bf80e689';
 const ANNUAL_CHECKOUT_BASE_URL =
   process.env.NEXT_PUBLIC_LEMONSQUEEZY_ANNUAL_CHECKOUT_URL ??
   'https://glubbi.lemonsqueezy.com/checkout/buy/c691631d-85c0-40aa-9a99-4ca432e3f741';
