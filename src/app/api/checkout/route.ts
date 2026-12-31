@@ -30,8 +30,8 @@ export async function POST(request: Request) {
           );
         }
         const model = restData.billing_model || 'commission';
-        const appliesCommission =
-          model === 'commission' || (model === 'hybrid_pro' && Boolean(fromGlubbi));
+        const isOnlineOrder = tableId === 'delivery' || tableId === 'takeaway';
+        const appliesCommission = model === 'commission' && isOnlineOrder;
 
         if (appliesCommission) {
           const debt = Number(restData.commission_debt || 0);

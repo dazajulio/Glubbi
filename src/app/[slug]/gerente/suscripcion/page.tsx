@@ -219,9 +219,9 @@ export default function SuscripcionPage({ params }: { params: Promise<{ slug: st
                 {isCgm
                   ? '🏛️ Convenio Institucional Cámara Gastronómica'
                   : isHybridPro
-                  ? `🏢 Plan Pro / Corporativo ($49/mes · 0% enlace directo · ${commissionRate}% App Glubbi)`
+                  ? '🏢 Plan Pro / Corporativo ($49/mes · 0% en TODOS los canales)'
                   : isCommission
-                  ? `⚡ Plan Socio Inicial ($0/mes · ${commissionRate}% sin delivery)`
+                  ? `⚡ Plan Socio Inicial ($0/mes · 0% Mesa QR · ${commissionRate}% Online sin delivery)`
                   : 'Plan Mensual Comercio'}
               </span>
               <h2 className="text-xl font-extrabold">{restaurant.name}</h2>

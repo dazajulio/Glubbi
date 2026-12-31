@@ -137,7 +137,7 @@ export function Ecosystem() {
           </div>
           
           <div className="shrink-0 bg-white/10 border border-white/10 backdrop-blur-md px-6 py-4 rounded-2xl text-center">
-            <span className="text-xs text-slate-300 uppercase tracking-wider font-semibold block mb-1">Modelo Híbrido · Pro $49/mes (0% Directo)</span>
+            <span className="text-xs text-slate-300 uppercase tracking-wider font-semibold block mb-1">Mesa QR 0% · Pro $49/mes (0% en Todo)</span>
             <span className="text-3xl font-black text-orange-400">Desde $0<span className="text-sm font-normal text-slate-300">/mes</span></span>
           </div>
         </div>

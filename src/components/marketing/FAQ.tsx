@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: '¿Cómo funciona el Modelo Híbrido ($0/mes o Plan Pro $49/mes)?',
-    a: 'Puedes elegir el Plan Socio Inicial ($0/mes y 10% solo sobre el subtotal de productos, sin contar el costo de delivery, con un cupo operativo inicial de $25). Si ya tienes alto volumen o eres distribuidora, el Plan Pro ($49/mes o $490/año) te da 0% de comisión en tu enlace directo y QR en mesa, aplicando 10% únicamente cuando un cliente nuevo llega desde la App Glubbi.',
+    a: 'En ambos planes, los pedidos en Mesa (QR / Mesero) tienen 0% de comisión siempre. Con el Plan Socio Inicial ($0/mes) pagas 10% únicamente en pedidos online (Delivery o Para Llevar, calculado sobre los productos sin contar el costo de delivery), con un cupo operativo inicial de $25. Si tienes alto volumen o eres distribuidora, el Plan Pro ($49/mes o $490/año) te da 0% de comisión en TODOS los canales (Mesa, enlace directo y App Glubbi).',
   },
   {
     q: '¿Puedo tener varias sucursales con el mismo panel?',

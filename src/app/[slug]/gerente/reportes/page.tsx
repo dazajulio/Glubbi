@@ -124,8 +124,8 @@ export default function ReportesPage() {
 
       setBilling({
         billingModel: isHybridPro ? 'hybrid_pro' : (isCommission ? 'commission' : 'subscription'),
-        isCommissionModel: isCommission || isHybridPro,
-        commissionRate: Number(r.commission_rate ?? 10),
+        isCommissionModel: isCommission,
+        commissionRate: isHybridPro ? 0 : Number(r.commission_rate ?? 10),
         commissionDebt: Number(r.commission_debt ?? 0),
         maxDebtLimit: Number(r.max_debt_limit ?? 25),
       });
@@ -400,9 +400,7 @@ export default function ReportesPage() {
               <>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-extrabold text-slate-900 text-sm md:text-base">
-                    {billing.billingModel === 'hybrid_pro'
-                      ? `Plan Pro / Corporativo ($49/mes · 0% enlace directo · ${billing.commissionRate}% App Glubbi)`
-                      : `Plan Socio Inicial ($0/mes · ${billing.commissionRate}% por pedido sin delivery)`}
+                    Plan Socio Inicial ($0/mes · 0% Mesa QR · {billing.commissionRate}% Online sin delivery)
                   </h2>
                   {debtRatio >= 80 && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">

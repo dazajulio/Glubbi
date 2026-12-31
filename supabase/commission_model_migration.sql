@@ -57,7 +57,7 @@ BEGIN
   END IF;
 END $$;
 
--- 4. Trigger BEFORE INSERT en orders: calcula automáticamente la comisión de Glubbi (sin delivery)
+-- 4. Trigger BEFORE INSERT en orders: calcula automáticamente la comisión de Glubbi (Mesa QR = 0%, Plan Pro = 0%, Plan Socio = 10% online sin delivery)
 CREATE OR REPLACE FUNCTION public.calculate_order_commission_before_insert()
 RETURNS TRIGGER
 LANGUAGE plpgsql
@@ -67,7 +67,7 @@ DECLARE
   v_billing_model TEXT;
   v_commission_rate NUMERIC(5,2);
   v_commission_base NUMERIC(12,2);
-  v_is_glubbi_channel BOOLEAN;
+  v_is_online_order BOOLEAN;
 BEGIN
   SELECT billing_model, commission_rate
     INTO v_billing_model, v_commission_rate
@@ -75,15 +75,15 @@ BEGIN
   WHERE id = NEW.restaurant_id;
 
   v_commission_base := GREATEST(0, COALESCE(NEW.total_amount, 0) - COALESCE(NEW.delivery_fee_amount, 0));
-  v_is_glubbi_channel := (
-    COALESCE(NEW.order_source, 'direct') = 'glubbi'
-    OR COALESCE(NEW.notes, '') ILIKE '%[Canal: App Glubbi]%'
+  v_is_online_order := (
+    NEW.table_id IS NULL
+    OR COALESCE(NEW.notes, '') ILIKE '%[Origen: Delivery]%'
+    OR COALESCE(NEW.notes, '') ILIKE '%[Origen: Retiro en Local]%'
   );
 
-  IF (
-    COALESCE(v_billing_model, 'commission') = 'commission'
-    OR (v_billing_model = 'hybrid_pro' AND v_is_glubbi_channel)
-  ) AND COALESCE(v_commission_rate, 0) > 0 THEN
+  IF COALESCE(v_billing_model, 'commission') = 'commission'
+     AND v_is_online_order
+     AND COALESCE(v_commission_rate, 0) > 0 THEN
     NEW.platform_commission_rate := v_commission_rate;
     NEW.platform_commission_amount := ROUND((v_commission_base * v_commission_rate / 100.0), 2);
   ELSE

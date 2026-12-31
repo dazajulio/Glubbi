@@ -238,7 +238,7 @@ export async function POST(request: Request) {
       brand_color_secondary: '#1A1A2E',
       is_active: true,
       billing_model: isHybridPro ? 'hybrid_pro' : (isCommissionModel ? 'commission' : 'subscription'),
-      commission_rate: (isCommissionModel || isHybridPro) ? 10.00 : 0.00,
+      commission_rate: isCommissionModel ? 10.00 : 0.00,
       subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : (isHybridPro ? 'hybrid_pro' : 'pago_movil')),
       subscription_status: 'active',
       subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
@@ -263,7 +263,7 @@ export async function POST(request: Request) {
       brand_color_secondary: '#1A1A2E',
       is_active: true,
       billing_model: isHybridPro ? 'hybrid_pro' : (isCommissionModel ? 'commission' : 'subscription'),
-      commission_rate: (isCommissionModel || isHybridPro) ? 10.00 : 0.00,
+      commission_rate: isCommissionModel ? 10.00 : 0.00,
       subscription_type: isCgm ? 'camara_gastronomica' : (isCommissionModel ? 'commission' : (isHybridPro ? 'hybrid_pro' : 'pago_movil')),
       subscription_status: 'active',
       subscription_renews_at: (isCgm || isCommissionModel) ? null : new Date(Date.now() + renewalDays * 24 * 60 * 60 * 1000).toISOString(),
@@ -612,7 +612,7 @@ export async function POST(request: Request) {
                 <a href="https://www.glubbi.app/${slug}/gerente" style="background-color: #FF6B00; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 16px; display: inline-block;">Acceder al Panel de Glubbi</a>
               </p>
               <p style="font-size: 13px; color: #666; background-color: #fff3e0; padding: 10px; border-left: 3px solid #FF6B00;">
-                <strong>Plan Pro / Corporativo (${isAnnual ? 'Anual - $490/año' : 'Mensual - $49/mes'}):</strong> Tu suscripción está activa con 0% de comisión en tu enlace directo y QR. Nuestro equipo validará el reporte de pago en breve.
+                <strong>Plan Pro / Corporativo (${isAnnual ? 'Anual - $490/año' : 'Mensual - $49/mes'}):</strong> Tu suscripción está activa con 0% de comisión en todos los canales (Mesa QR, enlace directo y App Glubbi). Nuestro equipo validará el reporte de pago en breve.
               </p>
               <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
               <div style="background-color: #f9fafb; padding: 15px; border-radius: 8px; font-size: 13px; color: #555;">

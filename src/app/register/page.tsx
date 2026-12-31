@@ -444,7 +444,7 @@ export default function RegisterPage() {
                           <span className="text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded">Sin Mensualidad</span>
                         </div>
                         <p className="text-[11px] text-slate-500 leading-tight">
-                          Abre tu tienda gratis hoy. Solo 10% por venta (base sin delivery).
+                          0% en Mesa QR. Solo 10% en pedidos online (Delivery/Retiro, sin envío).
                         </p>
                       </div>
                     </div>
@@ -468,10 +468,10 @@ export default function RegisterPage() {
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-sm font-black text-slate-900">Plan Pro / Corporativo</span>
-                          <span className="text-[9px] font-black uppercase bg-orange-500/10 text-orange-600 px-1.5 py-0.5 rounded">0% Enlace Propio</span>
+                          <span className="text-[9px] font-black uppercase bg-orange-500/10 text-orange-600 px-1.5 py-0.5 rounded">0% en Todo</span>
                         </div>
                         <p className="text-[11px] text-slate-500 leading-tight">
-                          0% en tu enlace directo y QR en mesa. 10% solo en pedidos nuevos desde la App Glubbi.
+                          0% en Mesa QR, tu enlace directo y App Glubbi. Todo el 100% de tus ventas es tuyo.
                         </p>
                       </div>
                     </div>
@@ -861,7 +861,7 @@ export default function RegisterPage() {
                       {billingCycle === 'annual' ? 'Suscripción Anual (2 Meses Gratis)' : 'Suscripción Mensual'}
                     </span>
                     <span className="text-[11px] text-emerald-600 font-bold block mt-0.5">
-                      ✓ 0% enlace directo y QR · 10% solo tráfico App Glubbi
+                      ✓ 0% de comisión en TODOS los canales (Mesa, Delivery y App)
                     </span>
                   </div>
                   <div className="text-right">

@@ -8,17 +8,17 @@ const PLANS = [
     name: 'Plan Socio Inicial',
     price: '0',
     period: '/mes',
-    subLabel: '+ 10% por pedido (productos sin delivery)',
+    subLabel: '0% en Mesa QR · 10% online (sin delivery)',
     tagline: 'Ideal para emprendedores y comercios que arrancan sin riesgo ni mensualidades.',
     cta: 'COMENZAR GRATIS',
     href: '/register',
     highlight: false,
     features: [
-      'Menú Digital + Códigos QR/NFC ilimitados',
+      '0% de comisión en consumo en Mesa (QR / Mesero)',
+      '10% solo en pedidos online (Delivery/Retiro, sin envío)',
       'Kitchen Display System (KDS) en tiempo real',
       'Zonas de delivery propio en mapa (PostGIS)',
       'Pago Móvil (BCV), Zelle, TDC y Efectivo',
-      'Visibilidad en la Super App Glubbi',
       'Reportes financieros y Cierre de Caja WhatsApp',
     ],
   },
@@ -28,14 +28,14 @@ const PLANS = [
     name: 'Plan Pro / Corporativo',
     price: '49',
     period: '/mes',
-    subLabel: 'o $490/año (2 meses gratis) · 0% en tu enlace y QR',
+    subLabel: 'o $490/año (2 meses gratis) · 0% en TODO',
     tagline: 'Para restaurantes consolidados, cadenas y distribuidoras que protegen su margen.',
     cta: 'ELEGIR PLAN PRO',
     href: '/register?plan=pro',
     highlight: true,
     features: [
-      '0% de comisión en tu enlace directo y QR en mesa',
-      '10% (sin delivery) solo en pedidos nuevos desde la App Glubbi',
+      '0% de comisión en TODOS los canales (Mesa, Directo y App)',
+      'El 100% de tus ventas queda neto para tu negocio',
       'Todo el ecosistema KDS, CRM y Reportes ilimitados',
       'Agente de Crecimiento con IA (Upselling y Retención)',
       'Ideal para distribuidoras y alto volumen de ventas',
@@ -54,14 +54,14 @@ export function Pricing() {
             Modelo Híbrido Transparente
           </div>
           <h2 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4 leading-tight">
-            Empieza en $0 al mes o blinda tu margen
+            Consumo en Mesa siempre 0%.
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600">
-              con 0% en tus ventas directas.
+              Paga por pedido o tarifa fija Pro.
             </span>
           </h2>
           <p className="text-slate-600 text-lg max-w-2xl mx-auto">
-            Elige pagar solo cuando vendes (10% sobre productos, sin contar delivery) o pasa a cuota fija Pro.
+            Empieza en $0/mes pagando 10% solo en pedidos online (sin delivery), o elige Plan Pro con 0% en todo.
           </p>
         </div>
 

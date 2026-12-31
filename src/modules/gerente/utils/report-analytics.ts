@@ -121,8 +121,9 @@ export function getOrderCommissionBase(order: ReportOrder): number {
 
 export function getOrderCommission(order: ReportOrder, billing: BillingSummary): number {
   const model = billing.billingModel || (billing.isCommissionModel ? 'commission' : 'subscription');
-  if (model === 'subscription') return 0;
-  if (model === 'hybrid_pro' && !isGlubbiAppOrder(order)) return 0;
+  if (model === 'subscription' || model === 'hybrid_pro') return 0;
+  // Consumo en Mesa (QR / Mesero) siempre es 0% de comisión
+  if (normalizeChannel(order).label === 'En Mesa (QR)') return 0;
   const base = getOrderCommissionBase(order);
   return Number(((base * billing.commissionRate) / 100).toFixed(2));
 }
@@ -390,9 +391,9 @@ export function buildClosingWhatsappText(
     `*Resumen Financiero*`,
     `• Ventas Brutas: $${metrics.grossSales.toFixed(2)}`,
     billing.billingModel === 'hybrid_pro'
-      ? `• Comisión App Glubbi (${billing.commissionRate}% sin delivery): -$${metrics.commissionTotal.toFixed(2)}`
+      ? `• Comisión Glubbi: $0.00 (Plan Pro · 0% en todos los canales)`
       : billing.isCommissionModel
-      ? `• Comisión Glubbi (${billing.commissionRate}% sin delivery): -$${metrics.commissionTotal.toFixed(2)}`
+      ? `• Comisión Glubbi (${billing.commissionRate}% online sin delivery): -$${metrics.commissionTotal.toFixed(2)}`
       : `• Comisión Glubbi: $0.00 (Plan Activo)`,
     `• *Neto Comercio: $${metrics.netRevenue.toFixed(2)}*`,
     `• Pedidos completados: ${metrics.completedCount} (Ticket prom: $${metrics.averageTicket.toFixed(2)})`,
