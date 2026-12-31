@@ -108,6 +108,24 @@ export async function POST(request: Request) {
 
     if (itemsError) throw itemsError;
 
+    // Notificación Push FCM para Glubbi Empresas (best-effort)
+    try {
+      const origin = new URL(request.url).origin;
+      fetch(`${origin}/api/empresas/notify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          restaurantId: targetRestaurantId,
+          orderId: order.id,
+          orderNumber: order.order_number,
+          totalAmount: total,
+          channelLabel: tableId === 'delivery' ? 'Delivery' : tableId === 'takeaway' ? 'Para Llevar' : 'En Mesa QR',
+        }),
+      }).catch(() => {});
+    } catch {
+      // ignore push errors
+    }
+
     // Simulate Stripe payment intent creation if needed
     let clientSecret = null;
     if (paymentMethod === 'stripe') {

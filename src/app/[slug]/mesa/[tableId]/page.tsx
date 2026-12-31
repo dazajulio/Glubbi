@@ -714,6 +714,19 @@ export default function KioskPage({ params }: KioskPageProps) {
       
       await supabase.from('order_items').insert(itemsToInsert as any);
       setLastOrderId(order.id);
+
+      // Notificación Push FCM inmediata para Glubbi Empresas (fire-and-forget)
+      fetch('/api/empresas/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          restaurantId: restaurantId || GLUBBI_ID,
+          orderId: order.id,
+          orderNumber: order.order_number,
+          totalAmount: finalTotal,
+          channelLabel: isDelivery ? 'Delivery' : (orderType === 'pickup' || tableId === 'takeaway' ? 'Para Llevar' : 'En Mesa QR'),
+        }),
+      }).catch(() => {});
     }
     
     if (orderError) {
@@ -790,6 +803,19 @@ export default function KioskPage({ params }: KioskPageProps) {
       }));
       await supabase.from('order_items').insert(itemsToInsert as any);
       setLastOrderId(order.id);
+
+      // Notificación Push FCM inmediata para Glubbi Empresas (fire-and-forget)
+      fetch('/api/empresas/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          restaurantId: restaurantId || GLUBBI_ID,
+          orderId: order.id,
+          orderNumber: order.order_number,
+          totalAmount: finalTotal,
+          channelLabel: isDelivery ? 'Delivery' : (orderType === 'pickup' || tableId === 'takeaway' ? 'Para Llevar' : 'En Mesa QR'),
+        }),
+      }).catch(() => {});
     }
 
     // Use a neutral placeholder for success screen
