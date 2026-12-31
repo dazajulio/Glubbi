@@ -1140,7 +1140,7 @@ export default function RegisterPage() {
                 <div className="space-y-2">
                   <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Redirigiendo al pago seguro...</h1>
                   <p className="text-slate-500 text-sm max-w-xs mx-auto">
-                    Tu cuenta ha sido creada. Te llevamos a Lemon Squeezy para completar tu suscripción de {billingCycle === 'annual' ? '$190/año' : '$19/mes'}.
+                    Tu cuenta ha sido creada. Te llevamos a Lemon Squeezy para completar tu suscripción de {billingCycle === 'annual' ? '$490/año' : '$49/mes'}.
                   </p>
                 </div>
 
