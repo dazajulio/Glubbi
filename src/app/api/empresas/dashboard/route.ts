@@ -39,7 +39,7 @@ export async function POST(request: Request) {
         name: rest.name,
         logo_url: rest.logo_url,
         is_active: rest.is_active !== false,
-        is_shift_active: rest.is_shift_active !== false,
+        is_shift_active: rest.is_shift_active !== undefined ? rest.is_shift_active !== false : rest.is_active !== false,
         billing_model: rest.billing_model || 'commission',
         commission_rate: Number(rest.commission_rate ?? 10),
         commission_debt: Number(rest.commission_debt ?? 0),
@@ -94,7 +94,7 @@ export async function PATCH(request: Request) {
     if (action === 'toggle_shift') {
       const { error } = await supabaseAdmin
         .from('restaurants')
-        .update({ is_shift_active: Boolean(isShiftActive) } as any)
+        .update({ is_active: Boolean(isShiftActive) } as any)
         .eq('id', rest.id);
       if (error) throw error;
       return NextResponse.json({ success: true });

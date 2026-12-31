@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const supabaseAdmin = createAdminClient();
     const { data: rest, error } = await supabaseAdmin
       .from('restaurants')
-      .select('id, slug, name, logo_url, is_active, is_shift_active, admin_pin, super_admin_password, billing_model, commission_rate, commission_debt, max_debt_limit, currency')
+      .select('*')
       .eq('slug', slug)
       .maybeSingle() as any;
 
@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         name: rest.name,
         logo_url: rest.logo_url,
         is_active: rest.is_active !== false,
-        is_shift_active: rest.is_shift_active !== false,
+        is_shift_active: rest.is_shift_active !== undefined ? rest.is_shift_active !== false : rest.is_active !== false,
         billing_model: rest.billing_model || 'commission',
         commission_rate: Number(rest.commission_rate ?? 10),
         commission_debt: Number(rest.commission_debt ?? 0),
